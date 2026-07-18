@@ -23,6 +23,7 @@ public final class BeyondFood {
         ModNetworking.register(modEventBus);
 
         NeoForge.EVENT_BUS.addListener(this::addReloadListeners);
+        NeoForge.EVENT_BUS.addListener(FoodSystem::onFoodStarted);
         NeoForge.EVENT_BUS.addListener(FoodSystem::onFoodFinished);
         NeoForge.EVENT_BUS.addListener(FoodSystem::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(FoodSystem::onPlayerClone);

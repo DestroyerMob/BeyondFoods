@@ -1,11 +1,11 @@
 package org.destroyermob.beyondfood.food;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import org.destroyermob.beyondfood.network.MealView;
 
@@ -48,15 +48,19 @@ public final class PlayerMealState {
         player.getPersistentData().put(ROOT_KEY, root);
     }
 
-    public void add(FoodProfile profile) {
-        meals.removeIf(slot -> slot.itemId().equals(profile.itemId()));
-        if (meals.size() >= MAX_MEALS) {
-            MealSlot expiringFirst = meals.stream()
-                    .min(Comparator.comparingInt(MealSlot::remainingTicks))
-                    .orElse(meals.getFirst());
-            meals.remove(expiringFirst);
+    public Admission admissionFor(ResourceLocation itemId) {
+        if (meals.stream().anyMatch(slot -> slot.itemId().equals(itemId))) {
+            return Admission.ALREADY_ACTIVE;
+        }
+        return meals.size() >= MAX_MEALS ? Admission.SLOTS_FULL : Admission.ALLOWED;
+    }
+
+    public boolean add(FoodProfile profile) {
+        if (admissionFor(profile.itemId()) != Admission.ALLOWED) {
+            return false;
         }
         meals.add(MealSlot.fromProfile(profile));
+        return true;
     }
 
     public boolean tick(ServerPlayer player) {
@@ -112,5 +116,11 @@ public final class PlayerMealState {
     public void clear() {
         meals.clear();
         recoveryAccumulator = 0.0F;
+    }
+
+    public enum Admission {
+        ALLOWED,
+        ALREADY_ACTIVE,
+        SLOTS_FULL
     }
 }

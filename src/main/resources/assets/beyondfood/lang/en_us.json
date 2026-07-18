@@ -1,5 +1,7 @@
 {
   "key.beyondfood.edit_hud": "Edit Food HUD",
   "key.categories.beyondfood": "Beyond Food",
+  "message.beyondfood.already_active": "%s is already active.",
+  "message.beyondfood.slots_full": "All meal slots are full.",
   "mod.beyondfood.name": "Beyond Food"
 }

@@ -1,7 +1,9 @@
 package org.destroyermob.beyondfood.food;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -17,6 +19,30 @@ public final class FoodSystem {
     private static final int HUNGER_SENTINEL = 17;
 
     private FoodSystem() {
+    }
+
+    public static void onFoodStarted(LivingEntityUseItemEvent.Start event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        ItemStack food = event.getItem();
+        FoodProperties properties = food.getFoodProperties(player);
+        if (properties == null && !food.has(DataComponents.FOOD)) {
+            return;
+        }
+
+        PlayerMealState state = PlayerMealState.load(player);
+        PlayerMealState.Admission admission = state.admissionFor(BuiltInRegistries.ITEM.getKey(food.getItem()));
+        if (admission == PlayerMealState.Admission.ALLOWED) {
+            return;
+        }
+
+        event.setCanceled(true);
+        event.setDuration(0);
+        Component message = admission == PlayerMealState.Admission.ALREADY_ACTIVE
+                ? Component.translatable("message.beyondfood.already_active", food.getHoverName())
+                : Component.translatable("message.beyondfood.slots_full");
+        player.displayClientMessage(message, true);
     }
 
     public static void onFoodFinished(LivingEntityUseItemEvent.Finish event) {
@@ -39,7 +65,9 @@ public final class FoodSystem {
         }
 
         PlayerMealState state = PlayerMealState.load(player);
-        state.add(profile);
+        if (!state.add(profile)) {
+            return;
+        }
         state.save(player);
         applyMaxHealth(player, state.totalHealthBonus());
         for (ProfileEffect effect : profile.effects()) {

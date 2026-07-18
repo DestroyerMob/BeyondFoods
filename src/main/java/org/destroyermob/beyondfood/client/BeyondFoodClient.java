@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -17,6 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.food.FoodProperties;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -24,6 +26,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import org.destroyermob.beyondfood.BeyondFood;
 import org.destroyermob.beyondfood.food.FoodProfile;
 import org.destroyermob.beyondfood.food.FoodProfileResolver;
@@ -50,6 +53,7 @@ public final class BeyondFoodClient {
         modEventBus.addListener(BeyondFoodClient::registerGuiLayers);
         modEventBus.addListener(BeyondFoodClient::registerKeyMappings);
         NeoForge.EVENT_BUS.addListener(BeyondFoodClient::addFoodTooltip);
+        NeoForge.EVENT_BUS.addListener(BeyondFoodClient::onFoodStarted);
         NeoForge.EVENT_BUS.addListener(BeyondFoodClient::onClientTick);
     }
 
@@ -79,6 +83,30 @@ public final class BeyondFoodClient {
                 minecraft.setScreen(new BeyondFoodHudEditorScreen());
             }
         }
+    }
+
+    private static void onFoodStarted(LivingEntityUseItemEvent.Start event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (event.getEntity() != minecraft.player) {
+            return;
+        }
+        ItemStack food = event.getItem();
+        FoodProperties properties = food.getFoodProperties(minecraft.player);
+        if (properties == null && !food.has(DataComponents.FOOD)) {
+            return;
+        }
+
+        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(food.getItem());
+        boolean alreadyActive = activeMeals.stream().anyMatch(meal -> meal.itemId().equals(itemId));
+        if (!alreadyActive && activeMeals.size() < 3) {
+            return;
+        }
+
+        event.setCanceled(true);
+        event.setDuration(0);
+        minecraft.player.displayClientMessage(alreadyActive
+                ? Component.translatable("message.beyondfood.already_active", food.getHoverName())
+                : Component.translatable("message.beyondfood.slots_full"), true);
     }
 
     private static void renderMeals(GuiGraphics graphics, DeltaTracker deltaTracker) {

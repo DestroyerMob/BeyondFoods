@@ -14,8 +14,8 @@ Beyond Food is a data-driven, Valheim-style food overhaul for Minecraft. Hunger 
 - Removes the normal hunger loop while retaining indefinite sprinting.
 - Disables vanilla natural regeneration and starvation damage.
 - Gives survival players three temporary meal slots.
-- Refreshes a meal when the same food is eaten again.
-- Replaces the meal closest to expiring when a fourth distinct food is eaten.
+- Prevents a food from being eaten while that same meal is already active.
+- Prevents further food from being eaten while all three meal slots are occupied.
 - Grants temporary bonus maximum health and gradual health recovery.
 - Preserves meal state across logout and dimension changes; meals clear on death.
 - Keeps existing food effects from Minecraft and other mods working normally.
