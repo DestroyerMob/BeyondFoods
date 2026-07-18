@@ -1,0 +1,92 @@
+{
+  "values": {
+    "minecraft:golden_carrot": {
+      "health_bonus": 7.0,
+      "regeneration_per_minute": 8.0,
+      "duration_ticks": 14400,
+      "effects": [
+        {
+          "effect": "minecraft:night_vision",
+          "duration_ticks": 1200,
+          "amplifier": 0
+        }
+      ]
+    },
+    "minecraft:rabbit_stew": {
+      "health_bonus": 9.0,
+      "regeneration_per_minute": 10.0,
+      "duration_ticks": 18000
+    },
+    "minecraft:mushroom_stew": {
+      "health_bonus": 5.0,
+      "regeneration_per_minute": 6.0,
+      "duration_ticks": 10800
+    },
+    "minecraft:beetroot_soup": {
+      "health_bonus": 6.0,
+      "regeneration_per_minute": 7.0,
+      "duration_ticks": 12000
+    },
+    "farmersdelight:roast_chicken_block": {
+      "health_bonus": 11.0,
+      "regeneration_per_minute": 12.0,
+      "duration_ticks": 21600
+    },
+    "farmersdelight:roast_chicken": {
+      "health_bonus": 10.0,
+      "regeneration_per_minute": 11.0,
+      "duration_ticks": 18000
+    },
+    "culturaldelights:spicy_curry": {
+      "health_bonus": 8.0,
+      "regeneration_per_minute": 10.0,
+      "duration_ticks": 14400,
+      "effects": [
+        {
+          "effect": "minecraft:fire_resistance",
+          "duration_ticks": 1200,
+          "amplifier": 0
+        }
+      ]
+    },
+    "mynethersdelight:spicy_curry": {
+      "health_bonus": 8.0,
+      "regeneration_per_minute": 10.0,
+      "duration_ticks": 14400,
+      "effects": [
+        {
+          "effect": "minecraft:fire_resistance",
+          "duration_ticks": 1200,
+          "amplifier": 0
+        }
+      ]
+    }
+  },
+  "preparations": {
+    "minecraft:crafting": {
+      "health_multiplier": 0.72,
+      "recovery_multiplier": 0.82,
+      "duration_multiplier": 1.0
+    },
+    "minecraft:smelting": {
+      "health_multiplier": 0.92,
+      "recovery_multiplier": 1.18,
+      "duration_multiplier": 1.18
+    },
+    "minecraft:smoking": {
+      "health_multiplier": 0.95,
+      "recovery_multiplier": 1.25,
+      "duration_multiplier": 1.22
+    },
+    "minecraft:campfire_cooking": {
+      "health_multiplier": 0.9,
+      "recovery_multiplier": 1.12,
+      "duration_multiplier": 1.15
+    },
+    "farmersdelight:cooking": {
+      "health_multiplier": 1.0,
+      "recovery_multiplier": 1.35,
+      "duration_multiplier": 1.35
+    }
+  }
+}
