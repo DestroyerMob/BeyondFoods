@@ -9,6 +9,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import org.destroyermob.beyondfood.client.BeyondFoodClient;
 import org.destroyermob.beyondfood.food.FoodCommands;
+import org.destroyermob.beyondfood.food.CulinaryAlchemy;
 import org.destroyermob.beyondfood.food.FoodProfileResolver;
 import org.destroyermob.beyondfood.food.FoodSystem;
 import org.destroyermob.beyondfood.network.ModNetworking;
@@ -28,6 +29,7 @@ public final class BeyondFood {
         NeoForge.EVENT_BUS.addListener(FoodSystem::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(FoodSystem::onPlayerClone);
         NeoForge.EVENT_BUS.addListener(FoodSystem::onPlayerLogin);
+        NeoForge.EVENT_BUS.addListener(FoodSystem::onPlayerLogout);
         NeoForge.EVENT_BUS.addListener(FoodCommands::register);
 
         if (FMLEnvironment.dist.isClient()) {
@@ -40,6 +42,7 @@ public final class BeyondFood {
     }
 
     private void addReloadListeners(AddReloadListenerEvent event) {
+        event.addListener(new CulinaryAlchemy.ReloadListener());
         event.addListener(new FoodProfileResolver.ReloadListener());
     }
 }

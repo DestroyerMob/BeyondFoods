@@ -1,0 +1,94 @@
+{
+  "families": {
+    "arrowroot": {
+      "selectors": ["pamhc2crops:arrowrootitem"],
+      "traits": { "earthy": 2, "soothing": 1 }
+    },
+    "bok_choy": {
+      "selectors": ["pamhc2crops:bokchoyitem"],
+      "traits": { "fresh": 2, "cleansing": 1 }
+    },
+    "brussels_sprouts": {
+      "selectors": ["pamhc2crops:brusselsproutitem"],
+      "traits": { "earthy": 2, "cleansing": 1 }
+    },
+    "cassava": {
+      "selectors": ["pamhc2crops:cassavaitem"],
+      "traits": { "sustaining": 2, "earthy": 1 }
+    },
+    "chestnut": {
+      "selectors": ["pamhc2trees:chestnutitem"],
+      "traits": { "rich": 2, "earthy": 1 }
+    },
+    "chickpea": {
+      "selectors": ["pamhc2crops:chickpeaitem"],
+      "traits": { "rich": 2, "sustaining": 1 }
+    },
+    "green_bean": {
+      "selectors": ["croptopia:greenbean", "pamhc2crops:beanitem"],
+      "traits": { "fresh": 2, "sustaining": 1 }
+    },
+    "jicama": {
+      "selectors": ["pamhc2crops:jicamaitem"],
+      "traits": { "cooling": 1, "earthy": 2 }
+    },
+    "kohlrabi": {
+      "selectors": ["pamhc2crops:kohlrabiitem"],
+      "traits": { "fresh": 1, "earthy": 2 }
+    },
+    "nettles": {
+      "selectors": ["pamhc2crops:nettlesitem", "farm_and_charm:wild_nettle"],
+      "traits": { "cleansing": 2, "warming": 1 }
+    },
+    "nopales": {
+      "selectors": ["pamhc2crops:nopalesitem"],
+      "traits": { "cooling": 2, "fresh": 1 }
+    },
+    "okra": {
+      "selectors": ["pamhc2crops:okraitem"],
+      "traits": { "fresh": 2, "soothing": 1 }
+    },
+    "parsnip": {
+      "selectors": ["pamhc2crops:parsnipitem"],
+      "traits": { "earthy": 2, "sustaining": 1 }
+    },
+    "peas": {
+      "selectors": ["pamhc2crops:peasitem"],
+      "traits": { "fresh": 2, "sustaining": 1 }
+    },
+    "spiceleaf": {
+      "selectors": ["pamhc2crops:spiceleafitem"],
+      "traits": { "aromatic": 2, "warming": 1 }
+    },
+    "squash": {
+      "selectors": ["croptopia:squash", "pamhc2crops:wintersquashitem"],
+      "traits": { "sustaining": 2, "soothing": 1 }
+    },
+    "taro": {
+      "selectors": ["pamhc2crops:taroitem"],
+      "traits": { "earthy": 2, "sustaining": 1 }
+    },
+    "tropical_fish": {
+      "selectors": [
+        "minecraft:tropical_fish",
+        "crabbersdelight:tropical_fish_slice",
+        "crabbersdelight:cooked_tropical_fish",
+        "crabbersdelight:cooked_tropical_fish_slice",
+        "lilis_lucky_lures:uncooked_tropical_fish"
+      ],
+      "traits": { "briny": 2, "invigorating": 1 }
+    },
+    "water_chestnut": {
+      "selectors": ["pamhc2crops:waterchestnutitem"],
+      "traits": { "cooling": 2, "earthy": 1 }
+    },
+    "white_mushroom": {
+      "selectors": ["pamhc2crops:whitemushroomitem"],
+      "traits": { "umbral": 1, "earthy": 2 }
+    },
+    "yam": {
+      "selectors": ["croptopia:yam"],
+      "traits": { "earthy": 2, "sustaining": 1 }
+    }
+  }
+}

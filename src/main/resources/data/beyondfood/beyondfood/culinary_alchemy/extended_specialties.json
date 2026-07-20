@@ -1,0 +1,221 @@
+{
+  "families": {
+    "calabash": {
+      "selectors": ["pamhc2crops:calabashitem"],
+      "traits": { "fresh": 2, "soothing": 1 }
+    },
+    "lotus": {
+      "selectors": ["pamhc2crops:lotusitem"],
+      "traits": { "soothing": 2, "cooling": 1 }
+    },
+    "pistachio": {
+      "selectors": ["pamhc2trees:pistachioitem"],
+      "traits": { "rich": 2, "fresh": 1 }
+    },
+    "acorn": {
+      "selectors": ["pamhc2trees:acornitem"],
+      "traits": { "earthy": 2, "rich": 1 }
+    },
+    "pine_nut": {
+      "selectors": ["pamhc2trees:pinenutitem"],
+      "traits": { "rich": 2, "aromatic": 1 }
+    },
+    "candleberry": {
+      "selectors": ["pamhc2trees:candleberryitem", "pamhc2crops:candleberryitem"],
+      "traits": { "fresh": 2, "warming": 1 }
+    },
+    "huckleberry": {
+      "selectors": ["pamhc2trees:huckleberryitem", "pamhc2crops:huckleberryitem"],
+      "traits": { "fresh": 2, "sweet": 1 }
+    },
+    "juniperberry": {
+      "selectors": ["pamhc2trees:juniperberryitem", "pamhc2crops:juniperberryitem"],
+      "traits": { "aromatic": 2, "cleansing": 1 }
+    },
+    "mulberry": {
+      "selectors": ["pamhc2trees:mulberryitem", "pamhc2crops:mulberryitem"],
+      "traits": { "sweet": 2, "fresh": 1 }
+    },
+    "gooseberry": {
+      "selectors": ["pamhc2trees:gooseberryitem"],
+      "traits": { "fresh": 2, "cleansing": 1 }
+    },
+    "jackfruit": {
+      "selectors": ["pamhc2trees:jackfruititem"],
+      "traits": { "sweet": 2, "sustaining": 1 }
+    },
+    "cactus_fruit": {
+      "selectors": ["pamhc2trees:cactusfruititem", "pamhc2crops:cactusfruititem"],
+      "traits": { "cooling": 2, "fresh": 1 }
+    },
+    "green_grape": {
+      "selectors": ["pamhc2trees:greengrapeitem", "pamhc2crops:greengrapeitem"],
+      "traits": { "fresh": 2, "sweet": 1 }
+    },
+    "breadfruit": {
+      "selectors": ["pamhc2trees:breadfruititem"],
+      "traits": { "sustaining": 2, "sweet": 1 }
+    },
+    "durian": {
+      "selectors": ["pamhc2trees:durianitem"],
+      "traits": { "rich": 2, "umbral": 1 }
+    },
+    "guava": {
+      "selectors": ["pamhc2trees:guavaitem"],
+      "traits": { "fresh": 2, "sweet": 1 }
+    },
+    "lychee": {
+      "selectors": ["pamhc2trees:lycheeitem"],
+      "traits": { "sweet": 2, "soothing": 1 }
+    },
+    "papaya": {
+      "selectors": ["pamhc2trees:papayaitem"],
+      "traits": { "fresh": 2, "cleansing": 1 }
+    },
+    "pawpaw": {
+      "selectors": ["pamhc2trees:pawpawitem"],
+      "traits": { "sweet": 2, "soothing": 1 }
+    },
+    "pomegranate": {
+      "selectors": ["pamhc2trees:pomegranateitem"],
+      "traits": { "invigorating": 2, "fresh": 1 }
+    },
+    "rambutan": {
+      "selectors": ["pamhc2trees:rambutanitem"],
+      "traits": { "sweet": 2, "fresh": 1 }
+    },
+    "soursop": {
+      "selectors": ["pamhc2trees:soursopitem"],
+      "traits": { "cleansing": 2, "fresh": 1 }
+    },
+    "tamarind": {
+      "selectors": ["pamhc2trees:tamarinditem"],
+      "traits": { "cleansing": 2, "aromatic": 1 }
+    },
+    "cloudberry": {
+      "selectors": ["pamhc2crops:cloudberryitem"],
+      "traits": { "cooling": 2, "sweet": 1 }
+    },
+    "guarana": {
+      "selectors": ["pamhc2crops:guaranaitem"],
+      "traits": { "invigorating": 3, "warming": 1 }
+    },
+    "wolfberry": {
+      "selectors": ["pamhc2crops:wolfberryitem"],
+      "traits": { "keen": 2, "fresh": 1 }
+    },
+    "currant": {
+      "selectors": ["pamhc2trees:currantitem", "croptopia:currant"],
+      "traits": { "fresh": 2, "cleansing": 1 }
+    },
+    "honeydew": {
+      "selectors": ["croptopia:honeydew"],
+      "traits": { "cooling": 2, "sweet": 1 }
+    },
+    "kumquat": {
+      "selectors": ["croptopia:kumquat"],
+      "traits": { "cleansing": 2, "fresh": 1 }
+    },
+    "saguaro": {
+      "selectors": ["croptopia:saguaro"],
+      "traits": { "cooling": 2, "fresh": 1 }
+    },
+    "black_bean": {
+      "selectors": ["croptopia:blackbean"],
+      "traits": { "sustaining": 2, "rich": 1 }
+    },
+    "nectarine": {
+      "selectors": ["croptopia:nectarine"],
+      "traits": { "fresh": 2, "sweet": 1 }
+    },
+    "ghasta": {
+      "selectors": ["mynethersdelight:ghasta"],
+      "traits": { "umbral": 2, "hearty": 1 }
+    },
+    "cerebrage": {
+      "selectors": ["netherexp:cerebrage"],
+      "traits": { "keen": 2, "umbral": 2 }
+    },
+    "hoglin_sausage": {
+      "selectors": ["mynethersdelight:hoglin_sausage", "mynethersdelight:roasted_sausage"],
+      "traits": { "hearty": 3, "warming": 1 }
+    },
+    "hoglin_loin": {
+      "selectors": ["mynethersdelight:hoglin_loin", "mynethersdelight:cooked_loin"],
+      "traits": { "hearty": 3, "rich": 1 }
+    },
+    "enchanted_golden_egg": {
+      "selectors": ["mynethersdelight:enchanted_golden_egg"],
+      "traits": { "rich": 2, "invigorating": 2 }
+    },
+    "bullet_pepper": {
+      "selectors": ["mynethersdelight:bullet_pepper"],
+      "traits": { "warming": 3, "umbral": 1 }
+    },
+    "strider_meat": {
+      "selectors": ["mynethersdelight:minced_strider", "mynethersdelight:strider_slice"],
+      "traits": { "warming": 2, "hearty": 2 }
+    },
+    "clawster": {
+      "selectors": ["crabbersdelight:clawster", "crabbersdelight:cooked_clawster"],
+      "traits": { "briny": 2, "hearty": 1 }
+    },
+    "shulker_meat": {
+      "selectors": ["ends_delight:shulker_meat", "ends_delight:shulker_meat_slice"],
+      "traits": { "umbral": 2, "hearty": 1 }
+    },
+    "anchovy": {
+      "selectors": ["croptopia:anchovy"],
+      "traits": { "briny": 2, "savory": 1 }
+    },
+    "oyster": {
+      "selectors": ["croptopia:oyster"],
+      "traits": { "briny": 2, "rich": 1 }
+    },
+    "tuna": {
+      "selectors": ["croptopia:tuna", "spawn:tuna_chunk"],
+      "traits": { "briny": 2, "hearty": 1 }
+    },
+    "herring": {
+      "selectors": [
+        "lilis_lucky_lures:raw_herring",
+        "spawn:herring",
+        "spawn:herring_slice",
+        "spawn:cooked_herring",
+        "spawn:cooked_herring_slice"
+      ],
+      "traits": { "briny": 2, "rich": 1 }
+    },
+    "bluefish": {
+      "selectors": [
+        "lilis_lucky_lures:raw_bluefish",
+        "crabbersdelight:bluefish_slice",
+        "spawn:bluefish",
+        "spawn:bluefish_slice",
+        "spawn:cooked_bluefish",
+        "spawn:cooked_bluefish_slice"
+      ],
+      "traits": { "briny": 2, "invigorating": 1 }
+    },
+    "bass": {
+      "selectors": ["lilis_lucky_lures:raw_bass", "naturalist:bass", "naturalist:cooked_bass"],
+      "traits": { "briny": 2, "hearty": 1 }
+    },
+    "catfish": {
+      "selectors": ["lilis_lucky_lures:raw_catfish", "naturalist:catfish", "naturalist:cooked_catfish"],
+      "traits": { "briny": 2, "earthy": 1 }
+    },
+    "dragon_meat": {
+      "selectors": ["ends_delight:raw_dragon_meat", "ends_delight:dragon_meat"],
+      "traits": { "hearty": 3, "invigorating": 1 }
+    },
+    "wraithing_flesh": {
+      "selectors": ["netherexp:wraithing_flesh", "jadensnetherexpansiondelight:wraithing_flesh_slice"],
+      "traits": { "tainted": 2, "umbral": 3, "warming": 1 }
+    },
+    "elder_guardian": {
+      "selectors": ["oceansdelight:elder_guardian_slab"],
+      "traits": { "briny": 3, "hearty": 1 }
+    }
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "families": {
+    "onion": {
+      "selectors": [
+        "#minecraft_beyond:food_unification/raw/onion",
+        "#c:vegetables/onion",
+        "#c:crops/onion"
+      ],
+      "traits": { "savory": 2, "aromatic": 1 }
+    },
+    "garlic": {
+      "selectors": [
+        "#minecraft_beyond:food_unification/raw/garlic",
+        "#c:vegetables/garlic",
+        "#c:crops/garlic"
+      ],
+      "traits": { "cleansing": 2, "savory": 1 }
+    },
+    "chili_pepper": {
+      "selectors": [
+        "#minecraft_beyond:food_unification/raw/chili_pepper",
+        "#c:vegetables/chili_pepper"
+      ],
+      "traits": { "warming": 3, "invigorating": 1 }
+    },
+    "ginger": {
+      "selectors": [
+        "#minecraft_beyond:food_unification/raw/ginger",
+        "#c:crops/ginger"
+      ],
+      "traits": { "warming": 2, "cleansing": 1 }
+    },
+    "tomato": {
+      "selectors": [
+        "#minecraft_beyond:food_unification/raw/tomato",
+        "#c:vegetables/tomato",
+        "#c:crops/tomato"
+      ],
+      "traits": { "fresh": 2, "savory": 1 }
+    },
+    "cucumber": {
+      "selectors": [
+        "#minecraft_beyond:food_unification/raw/cucumber",
+        "#c:vegetables/cucumber",
+        "culturaldelights:cut_cucumber"
+      ],
+      "traits": { "cooling": 2, "fresh": 1 }
+    },
+    "lemon": {
+      "selectors": [
+        "#minecraft_beyond:food_unification/raw/lemon",
+        "#c:fruits/lemon"
+      ],
+      "traits": { "cleansing": 2, "fresh": 1 }
+    },
+    "lime": {
+      "selectors": [
+        "#minecraft_beyond:food_unification/raw/lime",
+        "#c:fruits/lime"
+      ],
+      "traits": { "cleansing": 2, "fresh": 1 }
+    },
+    "carrot": {
+      "selectors": ["minecraft:carrot", "#c:crops/carrot", "#c:vegetables/carrot"],
+      "traits": { "keen": 2, "earthy": 1 }
+    },
+    "potato": {
+      "selectors": ["minecraft:potato", "#c:crops/potato", "#c:vegetables/potato"],
+      "traits": { "earthy": 2, "sustaining": 1 }
+    },
+    "wheat": {
+      "selectors": ["minecraft:wheat", "#c:crops/wheat"],
+      "traits": { "sustaining": 2, "earthy": 1 }
+    },
+    "flour": {
+      "selectors": ["#minecraft_beyond:food_unification/ingredient/flour", "#c:foods/flour"],
+      "traits": { "sustaining": 2, "soothing": 1 }
+    },
+    "rice": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/rice", "#c:crops/rice"],
+      "traits": { "sustaining": 2, "cooling": 1 }
+    },
+    "maize": {
+      "selectors": [
+        "#minecraft_beyond:food_unification/raw/maize",
+        "#c:crops/corn",
+        "culturaldelights:corn_kernels",
+        "farm_and_charm:kernels"
+      ],
+      "traits": { "sustaining": 2, "sweet": 1 }
+    },
+    "barley": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/barley", "#c:crops/barley"],
+      "traits": { "sustaining": 2, "earthy": 1 }
+    },
+    "oat": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/oat", "#c:crops/oat"],
+      "traits": { "sustaining": 2, "soothing": 1 }
+    },
+    "egg": {
+      "selectors": ["minecraft:egg", "#c:eggs"],
+      "traits": { "rich": 2, "sustaining": 1 }
+    },
+    "milk": {
+      "selectors": [
+        "minecraft:milk_bucket",
+        "#minecraft_beyond:food_unification/ingredient/milk_bottle",
+        "#c:foods/milk",
+        "meadow:wooden_milk_bucket"
+      ],
+      "traits": { "soothing": 2, "rich": 1 }
+    },
+    "butter": {
+      "selectors": ["#minecraft_beyond:food_unification/ingredient/butter", "#c:foods/butter"],
+      "traits": { "rich": 2, "soothing": 1 }
+    },
+    "honey": {
+      "selectors": ["minecraft:honey_bottle", "#c:foods/honey"],
+      "traits": { "sweet": 2, "soothing": 2 }
+    },
+    "apple": {
+      "selectors": ["minecraft:apple", "#c:foods/apple"],
+      "traits": { "fresh": 2, "sweet": 1 }
+    },
+    "tea": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/tea_leaves", "#c:foods/tea_leaves"],
+      "traits": { "keen": 2, "soothing": 1 }
+    },
+    "coffee": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/coffee_beans", "#c:foods/coffee_beans"],
+      "traits": { "invigorating": 3, "warming": 1 }
+    },
+    "cinnamon": {
+      "selectors": [
+        "#minecraft_beyond:food_unification/raw/cinnamon",
+        "#c:foods/cinnamon",
+        "pamhc2foodextended:groundcinnamonitem"
+      ],
+      "traits": { "warming": 2, "aromatic": 2 }
+    },
+    "beef": {
+      "selectors": ["minecraft:beef", "minecraft:cooked_beef", "#c:foods/beef"],
+      "traits": { "hearty": 3, "rich": 1 }
+    },
+    "pork": {
+      "selectors": [
+        "minecraft:porkchop",
+        "minecraft:cooked_porkchop",
+        "#c:foods/pork",
+        "pamhc2foodcore:groundporkitem"
+      ],
+      "traits": { "hearty": 3, "rich": 1 }
+    },
+    "venison": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/venison", "#c:foods/venison"],
+      "traits": { "hearty": 3, "earthy": 1 }
+    },
+    "bacon": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/bacon", "#c:foods/bacon"],
+      "traits": { "hearty": 2, "savory": 2 }
+    }
+  },
+  "reactions": {
+    "emberblood": {
+      "requires": { "warming": 3, "hearty": 2 },
+      "min_families": 2,
+      "preparations": ["boiled", "fried", "roasted", "smoked"],
+      "boon": { "effect": "minecraft:fire_resistance" },
+      "role": "utility",
+      "priority": 30,
+      "duration_multiplier": 1.05
+    },
+    "moonlit_focus": {
+      "requires": { "keen": 2, "umbral": 2 },
+      "min_families": 2,
+      "preparations": ["crafted", "boiled", "fried", "roasted"],
+      "boon": { "effect": "minecraft:night_vision" },
+      "role": "utility",
+      "priority": 25
+    },
+    "trailblazer": {
+      "requires": { "fresh": 3, "invigorating": 2 },
+      "min_families": 2,
+      "boon": { "effect": "minecraft:speed" },
+      "role": "utility",
+      "priority": 20,
+      "recovery_multiplier": 1.05
+    },
+    "deep_delver": {
+      "requires": { "earthy": 3, "aromatic": 2 },
+      "min_families": 2,
+      "preparations": ["crafted", "boiled", "baked", "roasted", "smoked"],
+      "boon": { "effect": "minecraft:haste" },
+      "role": "utility",
+      "priority": 20
+    },
+    "tidecaller": {
+      "requires": { "briny": 3, "cooling": 2 },
+      "min_families": 2,
+      "boon": { "effect": "minecraft:water_breathing" },
+      "role": "utility",
+      "priority": 20
+    },
+    "hearthbound": {
+      "requires": { "sustaining": 4, "soothing": 2 },
+      "min_families": 2,
+      "preparations": ["boiled", "baked", "roasted"],
+      "boon": { "effect": "minecraft:resistance" },
+      "role": "sustaining",
+      "priority": 15,
+      "health_multiplier": 1.05,
+      "duration_multiplier": 1.1
+    },
+    "harvest_grace": {
+      "requires": { "sweet": 3, "soothing": 3 },
+      "min_families": 2,
+      "preparations": ["crafted", "baked", "fermented"],
+      "boon": { "effect": "minecraft:luck" },
+      "role": "utility",
+      "priority": 10,
+      "recovery_multiplier": 1.1
+    }
+  }
+}

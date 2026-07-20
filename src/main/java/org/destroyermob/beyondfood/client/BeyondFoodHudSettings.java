@@ -99,11 +99,11 @@ public final class BeyondFoodHudSettings {
         }
     }
 
-    public String effectsLabel() {
-        if (showHealth && showRecovery) return "Both";
-        if (showHealth) return "Health";
-        if (showRecovery) return "Recovery";
-        return "Off";
+    public String statsModeTranslationKey() {
+        if (showHealth && showRecovery) return "screen.beyondfood.hud.stats.both";
+        if (showHealth) return "screen.beyondfood.hud.stats.health";
+        if (showRecovery) return "screen.beyondfood.hud.stats.recovery";
+        return "screen.beyondfood.hud.stats.off";
     }
 
     public void toggleEmptySlots() {

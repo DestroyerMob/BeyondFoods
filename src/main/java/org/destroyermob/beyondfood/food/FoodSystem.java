@@ -4,6 +4,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -14,9 +15,15 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.destroyermob.beyondfood.BeyondFood;
 import org.destroyermob.beyondfood.network.ModNetworking;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class FoodSystem {
     private static final int HUNGER_SENTINEL = 17;
+    private static final int TAINTED_HUNGER_SENTINEL = 6;
+    private static final ResourceLocation TAINTED_EFFECT_ID = BeyondFood.id("tainted");
+    private static final Map<UUID, PlayerMealState> STATES = new ConcurrentHashMap<>();
 
     private FoodSystem() {
     }
@@ -31,7 +38,7 @@ public final class FoodSystem {
             return;
         }
 
-        PlayerMealState state = PlayerMealState.load(player);
+        PlayerMealState state = stateFor(player);
         PlayerMealState.Admission admission = state.admissionFor(BuiltInRegistries.ITEM.getKey(food.getItem()));
         if (admission == PlayerMealState.Admission.ALLOWED) {
             return;
@@ -58,22 +65,24 @@ public final class FoodSystem {
         FoodProfile profile = FoodProfileResolver.resolve(
                 eaten,
                 player.server.getRecipeManager(),
-                player.serverLevel().registryAccess()
+                player.serverLevel().registryAccess(),
+                player
         );
         if (profile.isEmpty()) {
             return;
         }
 
-        PlayerMealState state = PlayerMealState.load(player);
+        PlayerMealState state = stateFor(player);
         if (!state.add(profile)) {
             return;
         }
         state.save(player);
         applyMaxHealth(player, state.totalHealthBonus());
+        state.refreshBoons(player);
         for (ProfileEffect effect : profile.effects()) {
             effect.apply(player);
         }
-        suppressHunger(player);
+        suppressHunger(player, state);
         ModNetworking.sync(player, state);
     }
 
@@ -81,13 +90,16 @@ public final class FoodSystem {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        suppressHunger(player);
-
-        PlayerMealState state = PlayerMealState.load(player);
+        PlayerMealState state = stateFor(player);
         boolean changed = state.tick(player);
-        applyMaxHealth(player, state.totalHealthBonus());
-        state.save(player);
+        suppressHunger(player, state);
+        if (changed) {
+            applyMaxHealth(player, state.totalHealthBonus());
+        }
         if (changed || player.tickCount % 20 == 0) {
+            state.save(player);
+        }
+        if (changed || player.tickCount % 200 == 0) {
             ModNetworking.sync(player, state);
         }
     }
@@ -96,9 +108,10 @@ public final class FoodSystem {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        suppressHunger(player);
-        PlayerMealState state = PlayerMealState.load(player);
+        PlayerMealState state = stateFor(player);
+        suppressHunger(player, state);
         applyMaxHealth(player, state.totalHealthBonus());
+        state.refreshBoons(player);
         ModNetworking.sync(player, state);
     }
 
@@ -108,37 +121,76 @@ public final class FoodSystem {
         }
         if (event.isWasDeath()) {
             player.getPersistentData().remove(PlayerMealState.ROOT_KEY);
+            STATES.remove(player.getUUID());
+            PlayerMealState state = stateFor(player);
+            suppressHunger(player, state);
             applyMaxHealth(player, 0.0F);
+            ModNetworking.sync(player, state);
         } else {
             CompoundData.copyMealData(event.getOriginal(), player);
-            PlayerMealState state = PlayerMealState.load(player);
+            STATES.remove(player.getUUID());
+            PlayerMealState state = stateFor(player);
+            suppressHunger(player, state);
             applyMaxHealth(player, state.totalHealthBonus());
+            ModNetworking.sync(player, state);
+        }
+    }
+
+    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            PlayerMealState state = STATES.remove(player.getUUID());
+            if (state != null) {
+                state.save(player);
+            }
         }
     }
 
     public static void clear(ServerPlayer player) {
-        PlayerMealState state = PlayerMealState.load(player);
+        PlayerMealState state = stateFor(player);
         state.clear();
         state.save(player);
+        suppressHunger(player, state);
         applyMaxHealth(player, 0.0F);
         ModNetworking.sync(player, state);
+    }
+
+    public static boolean discard(ServerPlayer player, int slotIndex) {
+        PlayerMealState state = stateFor(player);
+        if (!state.discard(slotIndex)) {
+            return false;
+        }
+        state.save(player);
+        suppressHunger(player, state);
+        applyMaxHealth(player, state.totalHealthBonus());
+        ModNetworking.sync(player, state);
+        player.displayClientMessage(Component.translatable("message.beyondfood.meal_discarded"), true);
+        return true;
     }
 
     public static FoodProfile inspect(ServerPlayer player, ItemStack stack) {
         return FoodProfileResolver.resolve(
                 stack,
                 player.server.getRecipeManager(),
-                player.serverLevel().registryAccess()
+                player.serverLevel().registryAccess(),
+                player
         );
     }
 
-    private static void suppressHunger(ServerPlayer player) {
+    public static PlayerMealState stateFor(ServerPlayer player) {
+        return STATES.computeIfAbsent(player.getUUID(), unused -> PlayerMealState.load(player));
+    }
+
+    private static void suppressHunger(ServerPlayer player, PlayerMealState state) {
         if (player.isCreative() || player.isSpectator()) {
             return;
         }
-        player.getFoodData().setFoodLevel(HUNGER_SENTINEL);
+        player.getFoodData().setFoodLevel(targetHungerLevel(state));
         player.getFoodData().setSaturation(0.0F);
         player.getFoodData().setExhaustion(0.0F);
+    }
+
+    static int targetHungerLevel(PlayerMealState state) {
+        return state.hasMealEffect(TAINTED_EFFECT_ID) ? TAINTED_HUNGER_SENTINEL : HUNGER_SENTINEL;
     }
 
     private static void applyMaxHealth(ServerPlayer player, float healthBonus) {

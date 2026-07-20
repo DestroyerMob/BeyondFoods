@@ -1,0 +1,16 @@
+{
+  "preparation_transforms": {
+    "juiced": {
+      "add": {
+        "fresh": 1,
+        "cleansing": 1
+      },
+      "subtract": {
+        "sustaining": 1
+      },
+      "health_multiplier": 0.95,
+      "recovery_multiplier": 1.4,
+      "duration_multiplier": 0.8
+    }
+  }
+}

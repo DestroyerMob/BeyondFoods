@@ -14,7 +14,7 @@ public final class BeyondFoodHudEditorScreen extends Screen {
     private double grabY;
 
     public BeyondFoodHudEditorScreen() {
-        super(Component.literal("Beyond Food HUD"));
+        super(Component.translatable("screen.beyondfood.hud.title"));
     }
 
     @Override
@@ -49,10 +49,13 @@ public final class BeyondFoodHudEditorScreen extends Screen {
             button.setMessage(emptyLabel(settings));
         }).bounds(center + 60, firstY + 24, 125, 20).build());
 
-        addRenderableWidget(Button.builder(Component.literal("Reset Position"), button -> settings.resetPosition())
-                .bounds(center - 124, firstY + 48, 120, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("screen.beyondfood.hud.manage"),
+                        button -> minecraft.setScreen(new BeyondFoodMealScreen()))
+                .bounds(center - 185, firstY + 48, 120, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("screen.beyondfood.hud.reset"), button -> settings.resetPosition())
+                .bounds(center - 60, firstY + 48, 115, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-                .bounds(center + 4, firstY + 48, 120, 20).build());
+                .bounds(center + 60, firstY + 48, 125, 20).build());
     }
 
     @Override
@@ -70,7 +73,7 @@ public final class BeyondFoodHudEditorScreen extends Screen {
             );
         }
         graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
-        graphics.drawCenteredString(font, "Drag the preview anywhere on screen", width / 2, 18, 0xB8DFFF);
+        graphics.drawCenteredString(font, Component.translatable("screen.beyondfood.hud.help"), width / 2, 18, 0xB8DFFF);
         for (var renderable : renderables) {
             renderable.render(graphics, mouseX, mouseY, partialTick);
         }
@@ -123,26 +126,30 @@ public final class BeyondFoodHudEditorScreen extends Screen {
     }
 
     private static Component profileLabel(BeyondFoodHudSettings settings) {
-        return Component.literal("Profile: " + settings.profile().displayName());
+        return Component.translatable("screen.beyondfood.hud.profile",
+                Component.translatable(settings.profile().translationKey()));
     }
 
     private static Component scaleLabel(BeyondFoodHudSettings settings) {
-        return Component.literal("Scale: " + Math.round(settings.scale() * 100.0F) + "%");
+        return Component.translatable("screen.beyondfood.hud.scale", Math.round(settings.scale() * 100.0F));
     }
 
     private static Component opacityLabel(BeyondFoodHudSettings settings) {
-        return Component.literal("Background: " + Math.round(settings.backgroundOpacity() * 100.0F) + "%");
+        return Component.translatable("screen.beyondfood.hud.background", Math.round(settings.backgroundOpacity() * 100.0F));
     }
 
     private static Component timerLabel(BeyondFoodHudSettings settings) {
-        return Component.literal("Timers: " + (settings.showTimers() ? "On" : "Off"));
+        return Component.translatable("screen.beyondfood.hud.timers",
+                Component.translatable(settings.showTimers() ? "options.on" : "options.off"));
     }
 
     private static Component effectsLabel(BeyondFoodHudSettings settings) {
-        return Component.literal("Effects: " + settings.effectsLabel());
+        return Component.translatable("screen.beyondfood.hud.stats",
+                Component.translatable(settings.statsModeTranslationKey()));
     }
 
     private static Component emptyLabel(BeyondFoodHudSettings settings) {
-        return Component.literal("Empty Slots: " + (settings.showEmptySlots() ? "On" : "Off"));
+        return Component.translatable("screen.beyondfood.hud.empty_slots",
+                Component.translatable(settings.showEmptySlots() ? "options.on" : "options.off"));
     }
 }

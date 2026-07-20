@@ -1,7 +1,9 @@
 package org.destroyermob.beyondfood.food;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -37,6 +39,10 @@ public final class PlayerMealState {
         return new PlayerMealState(meals, root.getFloat("recovery_accumulator"));
     }
 
+    public static PlayerMealState empty() {
+        return new PlayerMealState(List.of(), 0.0F);
+    }
+
     public void save(ServerPlayer player) {
         CompoundTag root = new CompoundTag();
         ListTag list = new ListTag();
@@ -63,6 +69,14 @@ public final class PlayerMealState {
         return true;
     }
 
+    public boolean discard(int slotIndex) {
+        if (slotIndex < 0 || slotIndex >= meals.size()) {
+            return false;
+        }
+        meals.remove(slotIndex);
+        return true;
+    }
+
     public boolean tick(ServerPlayer player) {
         boolean changed = false;
         for (int index = meals.size() - 1; index >= 0; index--) {
@@ -78,6 +92,7 @@ public final class PlayerMealState {
         float recoveryPerMinute = totalRecoveryPerMinute();
         recoveryAccumulator += recoveryPerMinute / 1200.0F;
         if (player.tickCount % 20 == 0) {
+            refreshBoons(player);
             if (player.getHealth() >= player.getMaxHealth() - 0.01F) {
                 recoveryAccumulator = 0.0F;
             } else if (recoveryAccumulator > 0.0F) {
@@ -89,20 +104,20 @@ public final class PlayerMealState {
         return changed;
     }
 
+    public void refreshBoons(ServerPlayer player) {
+        meals.stream().flatMap(meal -> meal.boons().stream()).forEach(boon -> boon.refresh(player));
+    }
+
+    public boolean hasMealEffect(ResourceLocation id) {
+        return meals.stream().flatMap(meal -> meal.boons().stream()).anyMatch(boon -> boon.id().equals(id));
+    }
+
     public float totalHealthBonus() {
-        float total = 0.0F;
-        for (MealSlot meal : meals) {
-            total += meal.healthBonus();
-        }
-        return total;
+        return diminishedTotal(MealSlot::healthBonus, 28.0F);
     }
 
     public float totalRecoveryPerMinute() {
-        float total = 0.0F;
-        for (MealSlot meal : meals) {
-            total += meal.regenerationPerMinute();
-        }
-        return total;
+        return diminishedTotal(MealSlot::regenerationPerMinute, 30.0F);
     }
 
     public List<MealSlot> meals() {
@@ -116,6 +131,19 @@ public final class PlayerMealState {
     public void clear() {
         meals.clear();
         recoveryAccumulator = 0.0F;
+    }
+
+    private float diminishedTotal(ToDoubleFunction<MealSlot> value, float cap) {
+        List<Float> values = meals.stream()
+                .map(meal -> (float) value.applyAsDouble(meal))
+                .sorted(Comparator.reverseOrder())
+                .toList();
+        float total = 0.0F;
+        float[] weights = {1.0F, 0.72F, 0.50F};
+        for (int index = 0; index < values.size() && index < weights.length; index++) {
+            total += values.get(index) * weights[index];
+        }
+        return Math.min(cap, total);
     }
 
     public enum Admission {

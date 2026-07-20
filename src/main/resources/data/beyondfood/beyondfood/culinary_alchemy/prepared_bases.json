@@ -1,0 +1,114 @@
+{
+  "families": {
+    "toast": {
+      "selectors": [
+        "bakery:toast",
+        "croptopia:toast",
+        "moredelight:toast",
+        "pamhc2foodcore:toastitem",
+        "refurbished_furniture:toast"
+      ],
+      "traits": { "sustaining": 2, "earthy": 1 }
+    },
+    "plain_cheese": {
+      "selectors": [
+        "croptopia:cheese",
+        "pamhc2foodcore:cheeseitem",
+        "refurbished_furniture:cheese"
+      ],
+      "traits": { "rich": 2, "soothing": 1 }
+    },
+    "scarlet_cheese": {
+      "selectors": ["brewinandchewin:scarlet_cheese_wedge"],
+      "traits": { "rich": 2, "warming": 1 }
+    },
+    "flaxen_cheese": {
+      "selectors": ["brewinandchewin:flaxen_cheese_wedge"],
+      "traits": { "rich": 2, "soothing": 1 }
+    },
+    "soy_milk": {
+      "selectors": ["croptopia:soy_milk", "pamhc2foodextended:soymilkitem"],
+      "traits": { "soothing": 2, "rich": 1 }
+    },
+    "peanut_butter": {
+      "selectors": [
+        "croptopia:peanut_butter",
+        "expandeddelight:peanut_butter",
+        "pamhc2foodextended:peanutbutteritem"
+      ],
+      "traits": { "rich": 3, "sustaining": 1 }
+    },
+    "almond_butter": {
+      "selectors": ["pamhc2foodextended:almondbutteritem"],
+      "traits": { "rich": 3, "soothing": 1 }
+    },
+    "cashew_butter": {
+      "selectors": ["pamhc2foodextended:cashewbutteritem"],
+      "traits": { "rich": 3, "soothing": 1 }
+    },
+    "chestnut_butter": {
+      "selectors": ["pamhc2foodextended:chestnutbutteritem"],
+      "traits": { "rich": 3, "earthy": 1 }
+    },
+    "pistachio_butter": {
+      "selectors": ["pamhc2foodextended:pistachiobutteritem"],
+      "traits": { "rich": 3, "fresh": 1 }
+    },
+    "hazelnut_butter": {
+      "selectors": ["pamhc2foodextended:hazelnutbutteritem"],
+      "traits": { "rich": 3, "earthy": 1 }
+    },
+    "pecan_butter": {
+      "selectors": ["pamhc2foodextended:pecanbutteritem"],
+      "traits": { "rich": 3, "sweet": 1 }
+    },
+    "walnut_butter": {
+      "selectors": ["pamhc2foodextended:walnutbutteritem"],
+      "traits": { "rich": 3, "keen": 1 }
+    },
+    "cooking_oil": {
+      "selectors": ["pamhc2foodcore:cookingoilitem"],
+      "traits": { "rich": 1 }
+    },
+    "sesame_oil": {
+      "selectors": ["pamhc2foodextended:sesameoilitem"],
+      "traits": { "rich": 2, "aromatic": 1 }
+    },
+    "mushroom_oil": {
+      "selectors": ["pamhc2foodextended:mushroomoilitem"],
+      "traits": { "rich": 2, "umbral": 1 }
+    },
+    "olive_oil": {
+      "selectors": ["croptopia:olive_oil"],
+      "traits": { "rich": 2, "savory": 1 }
+    },
+    "soy_sauce": {
+      "selectors": ["croptopia:soy_sauce", "pamhc2foodextended:soysauceitem"],
+      "traits": { "savory": 3, "rich": 1 }
+    },
+    "black_pepper": {
+      "selectors": ["croptopia:pepper", "pamhc2foodextended:blackpepperitem"],
+      "traits": { "warming": 2, "aromatic": 1 }
+    },
+    "prepared_mustard": {
+      "selectors": ["croptopia:mustard", "pamhc2foodextended:mustarditem"],
+      "traits": { "warming": 2, "savory": 1 }
+    },
+    "corn_flour": {
+      "selectors": ["cornexpansion:corn_flour"],
+      "traits": { "sustaining": 2, "sweet": 1 }
+    },
+    "meringue": {
+      "selectors": ["pamhc2foodextended:meringueitem"],
+      "traits": { "sweet": 3, "soothing": 1 }
+    },
+    "caramel": {
+      "selectors": ["pamhc2foodcore:caramelitem"],
+      "traits": { "sweet": 3, "rich": 1 }
+    },
+    "citrus_essence": {
+      "selectors": ["bountifulfares:citrus_essence"],
+      "traits": { "fresh": 2, "cleansing": 2 }
+    }
+  }
+}

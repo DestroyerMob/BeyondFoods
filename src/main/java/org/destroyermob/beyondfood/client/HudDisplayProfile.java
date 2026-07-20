@@ -1,19 +1,13 @@
 package org.destroyermob.beyondfood.client;
 
 public enum HudDisplayProfile {
-    DETAILED("Detailed"),
-    COMPACT("Compact"),
-    MINIMAL("Minimal"),
-    HIDDEN("Hidden");
+    DETAILED,
+    COMPACT,
+    MINIMAL,
+    HIDDEN;
 
-    private final String displayName;
-
-    HudDisplayProfile(String displayName) {
-        this.displayName = displayName;
-    }
-
-    public String displayName() {
-        return displayName;
+    public String translationKey() {
+        return "screen.beyondfood.hud.profile." + name().toLowerCase(java.util.Locale.ROOT);
     }
 
     public HudDisplayProfile next() {

@@ -1,0 +1,45 @@
+{
+  "families": {
+    "rotten_flesh": {
+      "selectors": ["minecraft:rotten_flesh"],
+      "traits": { "tainted": 3, "umbral": 1 }
+    },
+    "spider_eye": {
+      "selectors": ["minecraft:spider_eye"],
+      "traits": { "tainted": 3, "keen": 1 }
+    },
+    "endermite_meat": {
+      "selectors": ["ends_delight:raw_ender_mite_meat"],
+      "traits": { "tainted": 2, "umbral": 2 }
+    },
+    "enderman_gristle": {
+      "selectors": ["ends_delight:enderman_gristle"],
+      "traits": { "tainted": 2, "umbral": 2, "keen": 1 }
+    },
+    "foul_flesh": {
+      "selectors": ["bountifulfares:foul_flesh"],
+      "traits": { "tainted": 3, "umbral": 2 }
+    }
+  },
+  "trait_effects": {
+    "tainted": {
+      "health_multiplier": 0.7,
+      "recovery_multiplier": 0.35,
+      "duration_multiplier": 0.75,
+      "effect": "minecraft:slowness",
+      "amplifier": 0
+    }
+  },
+  "reactions": {
+    "purged_essence": {
+      "requires": { "tainted": 2, "cleansing": 2 },
+      "min_families": 2,
+      "preparations": ["boiled", "roasted", "fermented"],
+      "neutralizes": ["tainted"],
+      "role": "restorative",
+      "priority": 100,
+      "recovery_multiplier": 1.15,
+      "duration_multiplier": 0.9
+    }
+  }
+}

@@ -6,6 +6,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import org.destroyermob.beyondfood.BeyondFood;
+import org.destroyermob.beyondfood.food.FoodRole;
 
 public record MealSyncPayload(List<MealView> meals) implements CustomPacketPayload {
     public static final Type<MealSyncPayload> TYPE = new Type<>(BeyondFood.id("meal_sync"));
@@ -24,6 +25,9 @@ public record MealSyncPayload(List<MealView> meals) implements CustomPacketPaylo
             buffer.writeFloat(meal.regenerationPerMinute());
             buffer.writeVarInt(meal.remainingTicks());
             buffer.writeVarInt(meal.totalTicks());
+            buffer.writeEnum(meal.role());
+            writeIds(buffer, meal.reactions());
+            writeIds(buffer, meal.boonEffects());
         }
     }
 
@@ -36,10 +40,28 @@ public record MealSyncPayload(List<MealView> meals) implements CustomPacketPaylo
                     buffer.readFloat(),
                     buffer.readFloat(),
                     buffer.readVarInt(),
-                    buffer.readVarInt()
+                    buffer.readVarInt(),
+                    buffer.readEnum(FoodRole.class),
+                    readIds(buffer),
+                    readIds(buffer)
             ));
         }
         return new MealSyncPayload(meals);
+    }
+
+    private static void writeIds(RegistryFriendlyByteBuf buffer, List<net.minecraft.resources.ResourceLocation> ids) {
+        buffer.writeVarInt(ids.size());
+        ids.forEach(buffer::writeResourceLocation);
+    }
+
+    private static List<net.minecraft.resources.ResourceLocation> readIds(RegistryFriendlyByteBuf buffer) {
+        int encodedSize = buffer.readVarInt();
+        List<net.minecraft.resources.ResourceLocation> ids = new ArrayList<>(Math.min(16, encodedSize));
+        for (int index = 0; index < encodedSize; index++) {
+            net.minecraft.resources.ResourceLocation id = buffer.readResourceLocation();
+            if (index < 16) ids.add(id);
+        }
+        return ids;
     }
 
     @Override

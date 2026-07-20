@@ -1,6 +1,7 @@
 {
   "values": {
     "minecraft:golden_carrot": {
+      "role": "utility",
       "health_bonus": 7.0,
       "regeneration_per_minute": 8.0,
       "duration_ticks": 14400,
@@ -13,31 +14,37 @@
       ]
     },
     "minecraft:rabbit_stew": {
+      "role": "balanced",
       "health_bonus": 9.0,
       "regeneration_per_minute": 10.0,
       "duration_ticks": 18000
     },
     "minecraft:mushroom_stew": {
+      "role": "restorative",
       "health_bonus": 5.0,
       "regeneration_per_minute": 6.0,
       "duration_ticks": 10800
     },
     "minecraft:beetroot_soup": {
+      "role": "sustaining",
       "health_bonus": 6.0,
       "regeneration_per_minute": 7.0,
       "duration_ticks": 12000
     },
     "farmersdelight:roast_chicken_block": {
+      "role": "hearty",
       "health_bonus": 11.0,
       "regeneration_per_minute": 12.0,
       "duration_ticks": 21600
     },
     "farmersdelight:roast_chicken": {
+      "role": "hearty",
       "health_bonus": 10.0,
       "regeneration_per_minute": 11.0,
       "duration_ticks": 18000
     },
     "culturaldelights:spicy_curry": {
+      "role": "utility",
       "health_bonus": 8.0,
       "regeneration_per_minute": 10.0,
       "duration_ticks": 14400,
@@ -50,6 +57,7 @@
       ]
     },
     "mynethersdelight:spicy_curry": {
+      "role": "utility",
       "health_bonus": 8.0,
       "regeneration_per_minute": 10.0,
       "duration_ticks": 14400,

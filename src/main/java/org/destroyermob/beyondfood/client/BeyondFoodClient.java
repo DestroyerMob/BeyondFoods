@@ -2,14 +2,20 @@ package org.destroyermob.beyondfood.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.Comparator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -28,9 +34,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import org.destroyermob.beyondfood.BeyondFood;
-import org.destroyermob.beyondfood.food.FoodProfile;
-import org.destroyermob.beyondfood.food.FoodProfileResolver;
 import org.destroyermob.beyondfood.network.MealView;
+import org.destroyermob.beyondfood.network.ModNetworking;
+import org.destroyermob.beyondfood.network.ProfileView;
 import org.lwjgl.glfw.GLFW;
 
 public final class BeyondFoodClient {
@@ -45,6 +51,9 @@ public final class BeyondFoodClient {
             "key.categories.beyondfood"
     );
     private static volatile List<MealView> activeMeals = List.of();
+    private static final Map<ProfileKey, ProfileView> serverProfiles = new HashMap<>();
+    private static final Set<ProfileKey> pendingProfiles = new HashSet<>();
+    private static final Map<ProfileKey, Long> profileRequestTimes = new HashMap<>();
 
     private BeyondFoodClient() {
     }
@@ -59,6 +68,20 @@ public final class BeyondFoodClient {
 
     public static void updateMeals(List<MealView> meals) {
         activeMeals = List.copyOf(meals);
+    }
+
+    public static void updateProfile(ProfileView profile) {
+        ProfileKey key = new ProfileKey(profile.itemId(), profile.stackHash());
+        serverProfiles.put(key, profile);
+        pendingProfiles.remove(key);
+    }
+
+    public static List<MealView> activeMeals() {
+        return activeMeals;
+    }
+
+    public static void discardMeal(int slotIndex) {
+        ModNetworking.discardMeal(slotIndex);
     }
 
     private static void registerGuiLayers(RegisterGuiLayersEvent event) {
@@ -78,10 +101,32 @@ public final class BeyondFoodClient {
 
     private static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.player == null) {
+            activeMeals = List.of();
+            serverProfiles.clear();
+            pendingProfiles.clear();
+            profileRequestTimes.clear();
+            return;
+        }
         while (EDIT_HUD.consumeClick()) {
             if (minecraft.screen == null) {
                 minecraft.setScreen(new BeyondFoodHudEditorScreen());
             }
+        }
+        if (!activeMeals.isEmpty()) {
+            List<MealView> ticked = new ArrayList<>(activeMeals.size());
+            for (MealView meal : activeMeals) {
+                int remaining = Math.max(0, meal.remainingTicks() - 1);
+                if (meal.remainingTicks() > 1200 && remaining <= 1200) {
+                    minecraft.player.displayClientMessage(Component.translatable(
+                            "message.beyondfood.expiring",
+                            new ItemStack(BuiltInRegistries.ITEM.get(meal.itemId())).getHoverName(),
+                            String.format(Locale.ROOT, "%.1f", meal.healthBonus() / 2.0F)), true);
+                }
+                ticked.add(new MealView(meal.itemId(), meal.healthBonus(), meal.regenerationPerMinute(),
+                        remaining, meal.totalTicks(), meal.role(), meal.reactions(), meal.boonEffects()));
+            }
+            activeMeals = List.copyOf(ticked);
         }
     }
 
@@ -177,9 +222,14 @@ public final class BeyondFoodClient {
     private static List<MealView> editorMeals() {
         List<MealView> result = new ArrayList<>(activeMeals);
         List<MealView> examples = List.of(
-                new MealView(ResourceLocation.withDefaultNamespace("apple"), 5.0F, 3.0F, 7460, 12000),
-                new MealView(ResourceLocation.withDefaultNamespace("cooked_beef"), 8.0F, 5.0F, 3580, 10000),
-                new MealView(ResourceLocation.withDefaultNamespace("golden_carrot"), 3.0F, 7.0F, 9120, 14000)
+                new MealView(ResourceLocation.withDefaultNamespace("apple"), 5.0F, 3.0F, 7460, 12000,
+                        org.destroyermob.beyondfood.food.FoodRole.SUSTAINING, List.of(), List.of()),
+                new MealView(ResourceLocation.withDefaultNamespace("cooked_beef"), 8.0F, 5.0F, 3580, 10000,
+                        org.destroyermob.beyondfood.food.FoodRole.HEARTY,
+                        List.of(BeyondFood.id("emberblood")),
+                        List.of(ResourceLocation.withDefaultNamespace("fire_resistance"))),
+                new MealView(ResourceLocation.withDefaultNamespace("golden_carrot"), 3.0F, 7.0F, 9120, 14000,
+                        org.destroyermob.beyondfood.food.FoodRole.RESTORATIVE, List.of(), List.of())
         );
         for (MealView example : examples) {
             if (result.size() == 3) break;
@@ -238,7 +288,7 @@ public final class BeyondFoodClient {
                 renderEffectIcon(graphics, minecraft, MobEffects.HEALTH_BOOST, cursor, rowY + 3);
                 String value = meal == null ? "--" : String.format(Locale.ROOT, "+%.1f", meal.healthBonus() / 2.0F);
                 graphics.drawString(minecraft.font, value, cursor + 13, rowY + 5,
-                        meal == null ? 0xFF777777 : 0xFFF2C879, true);
+                        meal == null ? 0xFF777777 : meal.role().color(), true);
                 cursor += 37;
             }
             if (settings.showRecovery()) {
@@ -303,6 +353,10 @@ public final class BeyondFoodClient {
         graphics.blitSprite(EFFECT_BACKGROUND, x, y, 18, 18);
         ItemStack icon = new ItemStack(BuiltInRegistries.ITEM.get(meal.itemId()));
         graphics.renderItem(icon, x + 1, y + 1);
+        if (!meal.boonEffects().isEmpty()) {
+            BuiltInRegistries.MOB_EFFECT.getHolder(meal.boonEffects().getFirst()).ifPresent(effect ->
+                    renderEffectIcon(graphics, Minecraft.getInstance(), effect, x + 9, y + 8));
+        }
     }
 
     private static void renderEffectIcon(
@@ -358,25 +412,120 @@ public final class BeyondFoodClient {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        FoodProfile profile;
-        if (minecraft.level != null) {
-            profile = FoodProfileResolver.resolve(
-                    stack,
-                    minecraft.level.getRecipeManager(),
-                    event.getContext().registries()
-            );
-        } else {
-            profile = FoodProfileResolver.fallback(stack);
+        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        ProfileKey profileKey = new ProfileKey(itemId, ItemStack.hashItemAndComponents(stack));
+        ProfileView profile = serverProfiles.get(profileKey);
+        if (minecraft.level != null && minecraft.getConnection() != null) {
+            long now = minecraft.level.getGameTime();
+            long lastRequest = profileRequestTimes.getOrDefault(profileKey, Long.MIN_VALUE / 2);
+            if (!pendingProfiles.contains(profileKey) && (profile == null || now - lastRequest >= 1200)) {
+                pendingProfiles.add(profileKey);
+                profileRequestTimes.put(profileKey, now);
+                ModNetworking.requestProfile(stack);
+            }
+        }
+        if (profile == null) {
+            event.getToolTip().add(Component.translatable("tooltip.beyondfood.loading")
+                    .withStyle(ChatFormatting.DARK_GRAY));
+            return;
         }
         int seconds = profile.durationTicks() / 20;
-        event.getToolTip().add(Component.literal(String.format(
-                Locale.ROOT,
-                "+%.1f hearts | %.1f hearts/min | %d:%02d",
-                profile.healthBonus() / 2.0F,
-                profile.regenerationPerMinute() / 2.0F,
-                seconds / 60,
-                seconds % 60
-        )).withStyle(ChatFormatting.GOLD));
+        event.getToolTip().add(Component.translatable(
+                "tooltip.beyondfood.stats",
+                Component.translatable(profile.role().translationKey()),
+                String.format(Locale.ROOT, "%.1f", profile.healthBonus() / 2.0F),
+                String.format(Locale.ROOT, "%.1f", profile.regenerationPerMinute() / 2.0F),
+                String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60)
+        ).withColor(profile.role().color()));
+        activeMeals.stream().filter(meal -> meal.itemId().equals(itemId)).findFirst().ifPresent(meal ->
+                event.getToolTip().add(Component.translatable(
+                        "tooltip.beyondfood.active", formatTimer(meal.remainingTicks()))
+                        .withStyle(ChatFormatting.YELLOW)));
+        if (!profile.effects().isEmpty()) {
+            String effects = profile.effects().stream().map(ResourceLocation::toString)
+                    .collect(java.util.stream.Collectors.joining(", "));
+            event.getToolTip().add(Component.translatable("tooltip.beyondfood.effects", effects)
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
+        if (!profile.traits().isEmpty()) {
+            String traits = profile.traits().entrySet().stream()
+                    .sorted(Map.Entry.comparingByKey())
+                    .map(entry -> Component.translatable(traitTranslationKey(entry.getKey())).getString()
+                            + " " + romanLevel(entry.getValue()))
+                    .collect(java.util.stream.Collectors.joining(", "));
+            event.getToolTip().add(Component.translatable("tooltip.beyondfood.traits", traits)
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        if (!profile.reactions().isEmpty()) {
+            String reactions = profile.reactions().stream()
+                    .map(id -> Component.translatable(reactionTranslationKey(id)).getString())
+                    .collect(java.util.stream.Collectors.joining(", "));
+            event.getToolTip().add(Component.translatable("tooltip.beyondfood.reactions", reactions)
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
+        boolean alreadyActive = activeMeals.stream().anyMatch(meal -> meal.itemId().equals(itemId));
+        if (!alreadyActive && activeMeals.size() >= 3) {
+            MealView weakest = activeMeals.stream().min(Comparator.comparingDouble(BeyondFoodClient::mealScore)).orElse(null);
+            if (weakest != null) {
+                int slot = activeMeals.indexOf(weakest) + 1;
+                event.getToolTip().add(Component.translatable(
+                        "tooltip.beyondfood.comparison",
+                        slot,
+                        signed(profile.healthBonus() / 2.0F - weakest.healthBonus() / 2.0F),
+                        signed(profile.regenerationPerMinute() / 2.0F - weakest.regenerationPerMinute() / 2.0F),
+                        signed((profile.durationTicks() - weakest.totalTicks()) / 1200.0F)
+                ).withStyle(ChatFormatting.GRAY));
+            }
+        }
+        if (Screen.hasShiftDown()) {
+            if (!profile.families().isEmpty()) {
+                String families = profile.families().stream()
+                        .map(id -> Component.translatable(familyTranslationKey(id)).getString())
+                        .collect(java.util.stream.Collectors.joining(", "));
+                event.getToolTip().add(Component.translatable("tooltip.beyondfood.families", families)
+                        .withStyle(ChatFormatting.DARK_GRAY));
+            }
+            String source = profile.sourceId() == null ? "" : profile.sourceId().toString();
+            event.getToolTip().add(Component.translatable(
+                    "tooltip.beyondfood.source",
+                    Component.translatable(profile.source().translationKey()),
+                    source
+            ).withStyle(ChatFormatting.DARK_GRAY));
+        } else {
+            event.getToolTip().add(Component.translatable("tooltip.beyondfood.hold_shift")
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
+    }
+
+    private static double mealScore(MealView meal) {
+        return meal.healthBonus() * 2.0 + meal.regenerationPerMinute() + meal.totalTicks() / 1200.0;
+    }
+
+    private static String signed(float value) {
+        return String.format(Locale.ROOT, "%+.1f", value);
+    }
+
+    static String reactionTranslationKey(ResourceLocation id) {
+        return "reaction." + id.getNamespace() + "." + id.getPath().replace('/', '.');
+    }
+
+    private static String traitTranslationKey(ResourceLocation id) {
+        return "trait." + id.getNamespace() + "." + id.getPath().replace('/', '.');
+    }
+
+    private static String familyTranslationKey(ResourceLocation id) {
+        return "family." + id.getNamespace() + "." + id.getPath().replace('/', '.');
+    }
+
+    private static String romanLevel(int level) {
+        return switch (level) {
+            case 1 -> "I";
+            case 2 -> "II";
+            case 3 -> "III";
+            case 4 -> "IV";
+            case 5 -> "V";
+            default -> Integer.toString(level);
+        };
     }
 
     record HudLayout(int x, int y, int width, int height) {
@@ -394,5 +543,8 @@ public final class BeyondFoodClient {
     }
 
     private record Dimensions(int width, int height) {
+    }
+
+    private record ProfileKey(ResourceLocation itemId, int stackHash) {
     }
 }

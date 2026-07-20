@@ -1,0 +1,398 @@
+{
+  "families": {
+    "almond": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/almond"],
+      "traits": { "rich": 2, "sustaining": 1 }
+    },
+    "apricot": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/apricot"],
+      "traits": { "sweet": 2, "fresh": 1 }
+    },
+    "artichoke": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/artichoke"],
+      "traits": { "earthy": 2, "cleansing": 1 }
+    },
+    "asparagus": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/asparagus"],
+      "traits": { "fresh": 2, "keen": 1 }
+    },
+    "avocado": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/avocado"],
+      "traits": { "rich": 2, "fresh": 1 }
+    },
+    "banana": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/banana"],
+      "traits": { "sustaining": 2, "soothing": 1 }
+    },
+    "bellpepper": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/bellpepper"],
+      "traits": { "fresh": 2, "invigorating": 1 }
+    },
+    "blackberry": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/blackberry"],
+      "traits": { "fresh": 2, "umbral": 1 }
+    },
+    "blueberry": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/blueberry"],
+      "traits": { "fresh": 2, "keen": 1 }
+    },
+    "broccoli": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/broccoli"],
+      "traits": { "earthy": 2, "cleansing": 1 }
+    },
+    "cabbage": {
+      "selectors": [
+        "#minecraft_beyond:food_unification/raw/cabbage",
+        "farmersdelight:cabbage_leaf"
+      ],
+      "traits": { "fresh": 2, "sustaining": 1 }
+    },
+    "calamari": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/calamari"],
+      "traits": { "briny": 2, "hearty": 1 }
+    },
+    "cantaloupe": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/cantaloupe"],
+      "traits": { "cooling": 2, "sweet": 1 }
+    },
+    "cashew": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/cashew"],
+      "traits": { "rich": 2, "soothing": 1 }
+    },
+    "cauliflower": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/cauliflower"],
+      "traits": { "earthy": 2, "soothing": 1 }
+    },
+    "celery": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/celery"],
+      "traits": { "cleansing": 2, "fresh": 1 }
+    },
+    "cherry": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/cherry"],
+      "traits": { "sweet": 2, "invigorating": 1 }
+    },
+    "clam": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/clam"],
+      "traits": { "briny": 2, "earthy": 1 }
+    },
+    "coconut": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/coconut"],
+      "traits": { "rich": 2, "cooling": 2 }
+    },
+    "cranberry": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/cranberries"],
+      "traits": { "cleansing": 2, "fresh": 1 }
+    },
+    "crab": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/crab"],
+      "traits": { "briny": 2, "hearty": 1 }
+    },
+    "crab_legs": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/crab_legs"],
+      "traits": { "briny": 2, "rich": 1 }
+    },
+    "dates": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/dates"],
+      "traits": { "sweet": 3, "sustaining": 1 }
+    },
+    "dragonfruit": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/dragonfruit"],
+      "traits": { "fresh": 2, "invigorating": 1 }
+    },
+    "eggplant": {
+      "selectors": [
+        "#minecraft_beyond:food_unification/raw/eggplant",
+        "culturaldelights:cut_eggplant",
+        "culturaldelights:white_eggplant"
+      ],
+      "traits": { "earthy": 2, "soothing": 1 }
+    },
+    "elderberries": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/elderberries"],
+      "traits": { "cleansing": 2, "umbral": 1 }
+    },
+    "fig": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/fig"],
+      "traits": { "sweet": 2, "rich": 1 }
+    },
+    "flax": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/flax"],
+      "traits": { "earthy": 1, "sustaining": 1 }
+    },
+    "glowing_calamari": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/glowing_calamari"],
+      "traits": { "briny": 2, "umbral": 2 }
+    },
+    "grape": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/grape"],
+      "traits": { "sweet": 2, "fresh": 1 }
+    },
+    "grapefruit": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/grapefruit"],
+      "traits": { "cleansing": 2, "fresh": 1 }
+    },
+    "greenonion": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/greenonion"],
+      "traits": { "savory": 2, "fresh": 1 }
+    },
+    "hazelnut": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/hazelnut"],
+      "traits": { "rich": 2, "earthy": 1 }
+    },
+    "hops": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/hops"],
+      "traits": { "aromatic": 2, "soothing": 1 }
+    },
+    "kale": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/kale"],
+      "traits": { "cleansing": 2, "earthy": 1 }
+    },
+    "kiwi": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/kiwi"],
+      "traits": { "fresh": 2, "cleansing": 1 }
+    },
+    "leek": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/leek"],
+      "traits": { "savory": 2, "soothing": 1 }
+    },
+    "lettuce": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/lettuce"],
+      "traits": { "fresh": 2, "cooling": 1 }
+    },
+    "mango": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/mango"],
+      "traits": { "sweet": 2, "invigorating": 1 }
+    },
+    "mustard_seeds": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/mustard_seeds"],
+      "traits": { "warming": 2, "aromatic": 1 }
+    },
+    "nutmeg": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/nutmeg"],
+      "traits": { "aromatic": 3, "warming": 1 }
+    },
+    "olive": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/olive"],
+      "traits": { "rich": 2, "savory": 1 }
+    },
+    "orange": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/orange"],
+      "traits": { "fresh": 2, "sweet": 1, "cleansing": 1 }
+    },
+    "passion_fruit": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/passion_fruit"],
+      "traits": { "invigorating": 2, "fresh": 2 }
+    },
+    "peach": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/peach"],
+      "traits": { "sweet": 2, "soothing": 1 }
+    },
+    "peanut": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/peanut"],
+      "traits": { "rich": 3, "sustaining": 1 }
+    },
+    "pear": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/pear"],
+      "traits": { "fresh": 2, "soothing": 1 }
+    },
+    "pecan": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/pecan"],
+      "traits": { "rich": 2, "sweet": 1 }
+    },
+    "persimmon": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/persimmon"],
+      "traits": { "sweet": 2, "earthy": 1 }
+    },
+    "pineapple": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/pineapple"],
+      "traits": { "invigorating": 2, "cleansing": 1 }
+    },
+    "plum": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/plum"],
+      "traits": { "sweet": 2, "soothing": 1 }
+    },
+    "radish": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/radish"],
+      "traits": { "earthy": 2, "warming": 1 }
+    },
+    "raspberry": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/raspberry"],
+      "traits": { "fresh": 2, "invigorating": 1 }
+    },
+    "rhubarb": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/rhubarb"],
+      "traits": { "cleansing": 2, "fresh": 1 }
+    },
+    "rutabaga": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/rutabaga"],
+      "traits": { "earthy": 3, "sustaining": 1 }
+    },
+    "shrimp": {
+      "selectors": [
+        "#minecraft_beyond:food_unification/raw/shrimp",
+        "croptopia:cooked_shrimp"
+      ],
+      "traits": { "briny": 2, "fresh": 1 }
+    },
+    "soybean": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/soybean"],
+      "traits": { "rich": 2, "sustaining": 2 }
+    },
+    "spinach": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/spinach"],
+      "traits": { "keen": 2, "earthy": 1 }
+    },
+    "starfruit": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/starfruit"],
+      "traits": { "fresh": 2, "keen": 1 }
+    },
+    "strawberry": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/strawberry"],
+      "traits": { "fresh": 2, "sweet": 1 }
+    },
+    "sweet_potato": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/sweet_potato"],
+      "traits": { "earthy": 2, "sustaining": 2, "sweet": 1 }
+    },
+    "tomatillo": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/tomatillo"],
+      "traits": { "fresh": 2, "cleansing": 1 }
+    },
+    "truffle": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/truffle"],
+      "traits": { "umbral": 2, "rich": 2, "earthy": 1 }
+    },
+    "turnip": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/turnip"],
+      "traits": { "earthy": 2, "cleansing": 1 }
+    },
+    "vanilla": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/vanilla"],
+      "traits": { "aromatic": 2, "soothing": 2, "sweet": 1 }
+    },
+    "walnut": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/walnut"],
+      "traits": { "rich": 2, "keen": 1 }
+    },
+    "zucchini": {
+      "selectors": ["#minecraft_beyond:food_unification/raw/zucchini"],
+      "traits": { "cooling": 2, "earthy": 1 }
+    },
+    "cheese_slice": {
+      "selectors": ["#minecraft_beyond:food_unification/ingredient/cheese_slice"],
+      "traits": { "rich": 2, "savory": 1 }
+    },
+    "corn_dough": {
+      "selectors": ["#minecraft_beyond:food_unification/ingredient/corn_dough"],
+      "traits": { "sustaining": 2, "sweet": 1 }
+    },
+    "cornmeal": {
+      "selectors": ["#minecraft_beyond:food_unification/ingredient/cornmeal"],
+      "traits": { "sustaining": 2, "earthy": 1 }
+    },
+    "dough": {
+      "selectors": ["#minecraft_beyond:food_unification/ingredient/dough"],
+      "traits": { "sustaining": 2, "soothing": 1 }
+    },
+    "dried_corn": {
+      "selectors": ["#minecraft_beyond:food_unification/ingredient/dried_corn"],
+      "traits": { "sustaining": 2, "sweet": 2 }
+    },
+    "fugu_slice": {
+      "selectors": ["#minecraft_beyond:food_unification/ingredient/fugu_slice"],
+      "traits": { "briny": 2, "keen": 1 }
+    },
+    "goat_cheese_slice": {
+      "selectors": ["#minecraft_beyond:food_unification/ingredient/goat_cheese_slice"],
+      "traits": { "rich": 2, "earthy": 1 }
+    },
+    "minced_beef": {
+      "selectors": ["#minecraft_beyond:food_unification/ingredient/minced_beef"],
+      "traits": { "hearty": 3, "savory": 1 }
+    },
+    "raw_pasta": {
+      "selectors": ["#minecraft_beyond:food_unification/ingredient/raw_pasta"],
+      "traits": { "sustaining": 3, "soothing": 1 }
+    },
+    "rotten_tomato": {
+      "selectors": ["#minecraft_beyond:food_unification/ingredient/rotten_tomato"],
+      "traits": { "umbral": 2, "savory": 1 }
+    },
+    "salt": {
+      "selectors": ["#minecraft_beyond:food_unification/ingredient/salt"],
+      "traits": { "savory": 2, "cleansing": 1 }
+    },
+    "sausage": {
+      "selectors": ["#minecraft_beyond:food_unification/ingredient/sausage"],
+      "traits": { "hearty": 2, "savory": 2 }
+    },
+    "tortilla": {
+      "selectors": ["#minecraft_beyond:food_unification/ingredient/tortilla"],
+      "traits": { "sustaining": 2, "soothing": 1 }
+    },
+    "beetroot": {
+      "selectors": ["minecraft:beetroot", "#c:crops/beetroot"],
+      "traits": { "earthy": 2, "cleansing": 1 }
+    },
+    "chicken": {
+      "selectors": ["minecraft:chicken", "minecraft:cooked_chicken", "#c:foods/chicken"],
+      "traits": { "hearty": 2, "soothing": 1 }
+    },
+    "chorus_fruit": {
+      "selectors": ["minecraft:chorus_fruit"],
+      "traits": { "umbral": 2, "keen": 2 }
+    },
+    "cocoa": {
+      "selectors": ["minecraft:cocoa_beans", "#c:foods/cocoa", "pamhc2foodcore:cocoapowderitem"],
+      "traits": { "rich": 2, "aromatic": 2 }
+    },
+    "kelp": {
+      "selectors": ["minecraft:kelp", "minecraft:dried_kelp", "#c:foods/kelp"],
+      "traits": { "briny": 2, "cleansing": 1 }
+    },
+    "melon": {
+      "selectors": ["minecraft:melon_slice", "#c:foods/melon"],
+      "traits": { "cooling": 2, "sweet": 1 }
+    },
+    "mutton": {
+      "selectors": ["minecraft:mutton", "minecraft:cooked_mutton", "#c:foods/mutton"],
+      "traits": { "hearty": 3, "earthy": 1 }
+    },
+    "pumpkin": {
+      "selectors": ["minecraft:pumpkin", "#c:foods/pumpkin"],
+      "traits": { "sustaining": 2, "soothing": 1 }
+    },
+    "rabbit": {
+      "selectors": ["minecraft:rabbit", "minecraft:cooked_rabbit", "#c:foods/rabbit"],
+      "traits": { "hearty": 2, "keen": 1 }
+    },
+    "brown_mushroom": {
+      "selectors": ["minecraft:brown_mushroom"],
+      "traits": { "umbral": 2, "earthy": 2 }
+    },
+    "red_mushroom": {
+      "selectors": ["minecraft:red_mushroom"],
+      "traits": { "umbral": 2, "earthy": 2 }
+    },
+    "sweet_berries": {
+      "selectors": ["minecraft:sweet_berries"],
+      "traits": { "fresh": 2, "invigorating": 1 }
+    },
+    "glow_berries": {
+      "selectors": ["minecraft:glow_berries"],
+      "traits": { "fresh": 2, "keen": 1 }
+    },
+    "cod": {
+      "selectors": ["minecraft:cod", "minecraft:cooked_cod"],
+      "traits": { "briny": 2, "fresh": 1 }
+    },
+    "salmon": {
+      "selectors": ["minecraft:salmon", "minecraft:cooked_salmon"],
+      "traits": { "briny": 2, "hearty": 1 }
+    },
+    "sugar": {
+      "selectors": ["minecraft:sugar", "#c:foods/sugar"],
+      "traits": { "sweet": 3, "invigorating": 1 }
+    }
+  }
+}

@@ -6,6 +6,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -25,6 +26,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -37,6 +39,7 @@ public final class FoodProfileResolver {
     private static final Gson GSON = new GsonBuilder().create();
     private static final int MAX_RECIPE_DEPTH = 6;
     private static final int MAX_INGREDIENT_OPTIONS = 128;
+    private static final int MAX_TRAIT_LEVEL = 6;
     private static final Map<RecipeManager, ResolverCache> CACHES = Collections.synchronizedMap(new WeakHashMap<>());
     private static volatile ProfileRules rules = ProfileRules.empty();
 
@@ -44,20 +47,52 @@ public final class FoodProfileResolver {
     }
 
     public static FoodProfile resolve(ItemStack stack, RecipeManager recipeManager, HolderLookup.Provider registries) {
+        return resolve(stack, recipeManager, registries, null);
+    }
+
+    public static FoodProfile resolve(
+            ItemStack stack,
+            RecipeManager recipeManager,
+            HolderLookup.Provider registries,
+            LivingEntity entity
+    ) {
         if (stack.isEmpty()) {
             return empty(BeyondFood.id("empty"));
         }
         ResolverCache cache = CACHES.computeIfAbsent(recipeManager, manager -> buildCache(manager, registries));
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return resolve(stack, itemId, cache, registries, new LinkedHashSet<>(), 0);
+        return applyCulinaryTraitEffects(resolve(
+                stack, itemId, cache, registries, entity, new LinkedHashSet<>(), 0));
+    }
+
+    public static FoodProfile resolveRecipe(
+            RecipeHolder<?> holder,
+            RecipeManager recipeManager,
+            HolderLookup.Provider registries,
+            LivingEntity entity
+    ) {
+        ItemStack result = holder.value().getResultItem(registries);
+        if (result.isEmpty()) {
+            return empty(BeyondFood.id("empty_recipe"));
+        }
+        ResourceLocation outputId = BuiltInRegistries.ITEM.getKey(result.getItem());
+        ResolverCache cache = CACHES.computeIfAbsent(recipeManager, manager -> buildCache(manager, registries));
+        Set<ResourceLocation> path = new LinkedHashSet<>();
+        path.add(outputId);
+        FoodProfile derived = deriveFromRecipe(holder, outputId, cache, registries, entity, path, 1);
+        return applyCulinaryTraitEffects(applyOverrides(result, derived));
     }
 
     public static FoodProfile fallback(ItemStack stack) {
+        return fallback(stack, null);
+    }
+
+    public static FoodProfile fallback(ItemStack stack, LivingEntity entity) {
         if (stack.isEmpty()) {
             return empty(BeyondFood.id("empty"));
         }
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return applyOverrides(stack, baseProfile(stack, itemId));
+        return applyCulinaryTraitEffects(applyOverrides(stack, baseProfile(stack, itemId, entity)));
     }
 
     private static FoodProfile resolve(
@@ -65,6 +100,7 @@ public final class FoodProfileResolver {
             ResourceLocation itemId,
             ResolverCache cache,
             HolderLookup.Provider registries,
+            LivingEntity entity,
             Set<ResourceLocation> path,
             int depth
     ) {
@@ -72,7 +108,21 @@ public final class FoodProfileResolver {
         if (cached != null) {
             return cached;
         }
-        FoodProfile base = baseProfile(stack, itemId);
+        FoodProfile base = baseProfile(stack, itemId, entity);
+        if (base.culinary().hasIngredients()) {
+            FoodProfile direct = applyOverrides(stack, base);
+            if (depth > 0) {
+                cache.resolved.put(itemId, direct);
+            }
+            return direct;
+        }
+        if (CulinaryAlchemy.isIgnored(stack)) {
+            FoodProfile ignored = applyOverrides(stack, base);
+            if (depth > 0) {
+                cache.resolved.put(itemId, ignored);
+            }
+            return ignored;
+        }
         if (depth >= MAX_RECIPE_DEPTH || !path.add(itemId)) {
             return applyOverrides(stack, base);
         }
@@ -80,8 +130,13 @@ public final class FoodProfileResolver {
         FoodProfile best = base;
         for (RecipeHolder<?> holder : cache.recipesByOutput.getOrDefault(itemId, List.of())) {
             try {
-                FoodProfile candidate = deriveFromRecipe(holder.value(), itemId, cache, registries, path, depth + 1);
-                if (candidate.score() > best.score()) {
+                FoodProfile candidate = deriveFromRecipe(
+                        holder, itemId, cache, registries, entity, path, depth + 1);
+                boolean candidateHasCulinaryData = candidate.culinary().hasIngredients();
+                boolean bestHasCulinaryData = best.culinary().hasIngredients();
+                if ((candidateHasCulinaryData && !bestHasCulinaryData)
+                        || (candidateHasCulinaryData == bestHasCulinaryData
+                        && candidate.score() > best.score())) {
                     best = candidate;
                 }
             } catch (RuntimeException exception) {
@@ -98,86 +153,163 @@ public final class FoodProfileResolver {
     }
 
     private static FoodProfile deriveFromRecipe(
-            Recipe<?> recipe,
+            RecipeHolder<?> holder,
             ResourceLocation outputId,
             ResolverCache cache,
             HolderLookup.Provider registries,
+            LivingEntity entity,
             Set<ResourceLocation> path,
             int depth
     ) {
+        Recipe<?> recipe = holder.value();
         float health = 0.0F;
         float recovery = 0.0F;
         float durationTotal = 0.0F;
         int contributingIngredients = 0;
-        List<ProfileEffect> effects = new ArrayList<>();
+        Map<ResourceLocation, Integer> culinaryTraits = new LinkedHashMap<>();
+        Set<ResourceLocation> ingredientFamilies = new LinkedHashSet<>();
 
         for (Ingredient ingredient : recipe.getIngredients()) {
-            FoodProfile strongest = null;
+            List<FoodProfile> optionsWithProfiles = new ArrayList<>();
             ItemStack[] options = ingredient.getItems();
             for (int optionIndex = 0; optionIndex < Math.min(options.length, MAX_INGREDIENT_OPTIONS); optionIndex++) {
                 ItemStack option = options[optionIndex];
                 ResourceLocation optionId = BuiltInRegistries.ITEM.getKey(option.getItem());
-                FoodProfile profile = resolve(option, optionId, cache, registries, path, depth);
-                if (!profile.isEmpty() && (strongest == null || profile.score() > strongest.score())) {
-                    strongest = profile;
+                FoodProfile profile = resolve(option, optionId, cache, registries, null, path, depth);
+                if (!profile.isEmpty()) {
+                    optionsWithProfiles.add(profile);
                 }
             }
-            if (strongest == null) {
+            FoodProfile representative = representativeIngredient(optionsWithProfiles);
+            if (representative == null) {
                 continue;
             }
-            health += strongest.healthBonus();
-            recovery += strongest.regenerationPerMinute();
-            durationTotal += strongest.durationTicks();
-            contributingIngredients++;
-            for (ProfileEffect effect : strongest.effects()) {
-                if (effects.stream().noneMatch(existing -> existing.effectId().equals(effect.effectId()))) {
-                    effects.add(effect);
-                }
+            List<ResourceLocation> representativeFamilies = representative.culinary().families();
+            if (representativeFamilies.isEmpty() || !ingredientFamilies.containsAll(representativeFamilies)) {
+                representative.culinary().traits().forEach((trait, level) ->
+                        culinaryTraits.merge(trait, level, FoodProfileResolver::mergeTraitLevels));
+                ingredientFamilies.addAll(representativeFamilies);
+            }
+            if (representative.healthBonus() > 0.0F
+                    || representative.regenerationPerMinute() > 0.0F
+                    || representative.durationTicks() > 0) {
+                health += representative.healthBonus();
+                recovery += representative.regenerationPerMinute();
+                durationTotal += representative.durationTicks();
+                contributingIngredients++;
             }
         }
 
-        if (contributingIngredients == 0) {
+        if (contributingIngredients == 0 && culinaryTraits.isEmpty()) {
             return empty(outputId);
         }
 
         ItemStack result = recipe.getResultItem(registries);
         int outputCount = Math.max(1, result.getCount());
         PreparationProfile preparation = preparationFor(recipe);
-        float ingredientDiminishingReturn = 1.0F / (1.0F + Math.max(0, contributingIngredients - 2) * 0.18F);
-        health = health * preparation.healthMultiplier() * ingredientDiminishingReturn / outputCount;
-        recovery = recovery * preparation.recoveryMultiplier() * ingredientDiminishingReturn / outputCount;
-        int duration = Math.round((durationTotal / contributingIngredients) * preparation.durationMultiplier());
+        CulinaryPreparation culinaryPreparation = CulinaryPreparation.fromRecipe(holder.id(), recipe);
+        int duration;
+        if (contributingIngredients > 0) {
+            float ingredientDiminishingReturn = 1.0F
+                    / (1.0F + Math.max(0, contributingIngredients - 2) * 0.18F);
+            health = health * preparation.healthMultiplier() * ingredientDiminishingReturn / outputCount;
+            recovery = recovery * preparation.recoveryMultiplier() * ingredientDiminishingReturn / outputCount;
+            duration = Math.round((durationTotal / contributingIngredients) * preparation.durationMultiplier());
+        } else {
+            FoodProfile resultBase = baseProfile(result, outputId, entity);
+            health = resultBase.healthBonus();
+            recovery = resultBase.regenerationPerMinute();
+            duration = resultBase.durationTicks();
+        }
+        CulinaryProfile culinary = CulinaryAlchemy.synthesize(
+                culinaryTraits, ingredientFamilies, culinaryPreparation);
+        health *= culinary.healthMultiplier();
+        recovery *= culinary.recoveryMultiplier();
+        duration = Math.round(duration * culinary.durationMultiplier());
+        health = Mth.clamp(health, 0.0F, 14.0F);
+        recovery = Mth.clamp(recovery, 0.0F, 18.0F);
+        duration = Mth.clamp(duration, 1200, 36000);
+        List<ProfileEffect> effects = List.of();
+        FoodRole role = culinary.roleOverride() == null
+                ? FoodRole.classify(health, recovery, duration, effects)
+                : culinary.roleOverride();
         return new FoodProfile(
                 outputId,
-                Mth.clamp(health, 0.0F, 14.0F),
-                Mth.clamp(recovery, 0.0F, 18.0F),
-                Mth.clamp(duration, 1200, 36000),
-                effects
+                health,
+                recovery,
+                duration,
+                effects,
+                role,
+                ProfileSource.RECIPE,
+                holder.id(),
+                culinary
         );
     }
 
-    private static FoodProfile baseProfile(ItemStack stack, ResourceLocation itemId) {
-        FoodProperties food = stack.get(DataComponents.FOOD);
+    static FoodProfile representativeIngredient(List<FoodProfile> profiles) {
+        if (profiles.isEmpty()) {
+            return null;
+        }
+        List<FoodProfile> sorted = new ArrayList<>(profiles);
+        sorted.sort(Comparator.comparingDouble(FoodProfile::score));
+        return sorted.get((sorted.size() - 1) / 2);
+    }
+
+    static int mergeTraitLevels(int existing, int incoming) {
+        int stronger = Math.max(existing, incoming);
+        int weaker = Math.min(existing, incoming);
+        return Math.min(MAX_TRAIT_LEVEL, stronger + (weaker >= 2 ? 1 : 0));
+    }
+
+    static FoodProfile applyCulinaryTraitEffects(FoodProfile original) {
+        CulinaryAlchemy.StatMultipliers multipliers = CulinaryAlchemy.traitMultipliers(original.culinary());
+        if (multipliers.isIdentity()) {
+            return original;
+        }
+        return new FoodProfile(
+                original.itemId(),
+                Mth.clamp(original.healthBonus() * multipliers.health(), 0.0F, 14.0F),
+                Mth.clamp(original.regenerationPerMinute() * multipliers.recovery(), 0.0F, 18.0F),
+                Math.max(0, Math.round(original.durationTicks() * multipliers.duration())),
+                original.effects(),
+                original.role(),
+                original.source(),
+                original.sourceId(),
+                original.culinary()
+        );
+    }
+
+    private static FoodProfile baseProfile(ItemStack stack, ResourceLocation itemId, LivingEntity entity) {
+        FoodProperties food = stack.getFoodProperties(entity);
         if (food == null) {
-            return empty(itemId);
+            food = stack.get(DataComponents.FOOD);
+        }
+        if (food == null) {
+            CulinaryProfile culinary = CulinaryAlchemy.ingredients(stack);
+            return new FoodProfile(itemId, 0.0F, 0.0F, 0, List.of(), FoodRole.BALANCED,
+                    ProfileSource.FALLBACK, itemId, culinary);
         }
         float nutrition = food.nutrition();
         float saturation = food.saturation();
-        float health = Mth.clamp(1.0F + nutrition * 0.75F + saturation * 0.12F, 1.0F, 10.0F);
-        float recovery = Mth.clamp(0.8F + nutrition * 0.20F + saturation * 0.35F, 1.0F, 10.0F);
-        int duration = Mth.clamp(Math.round(6000.0F + nutrition * 600.0F + saturation * 120.0F), 6000, 24000);
-        return new FoodProfile(itemId, health, recovery, duration, List.of());
+        float health = Mth.clamp(1.0F + nutrition * 0.70F + saturation * 0.03F, 1.0F, 9.0F);
+        float recovery = Mth.clamp(0.8F + nutrition * 0.05F + saturation * 0.45F, 1.0F, 9.0F);
+        int duration = Mth.clamp(Math.round(4800.0F + nutrition * 250.0F + saturation * 350.0F), 4800, 21600);
+        List<ProfileEffect> effects = List.of();
+        return new FoodProfile(itemId, health, recovery, duration, effects,
+                FoodRole.classify(health, recovery, duration, effects), ProfileSource.FALLBACK, itemId,
+                CulinaryAlchemy.ingredients(stack));
     }
 
     private static FoodProfile applyOverrides(ItemStack stack, FoodProfile original) {
         FoodProfile current = original;
         for (Map.Entry<TagKey<net.minecraft.world.item.Item>, ProfileOverride> entry : rules.tags.entrySet()) {
             if (stack.is(entry.getKey())) {
-                current = entry.getValue().apply(current);
+                current = entry.getValue().apply(current, ProfileSource.TAG_OVERRIDE, entry.getKey().location());
             }
         }
         ProfileOverride exact = rules.exact.get(BuiltInRegistries.ITEM.getKey(stack.getItem()));
-        return exact == null ? current : exact.apply(current);
+        return exact == null ? current : exact.apply(
+                current, ProfileSource.EXACT_OVERRIDE, BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     private static PreparationProfile preparationFor(Recipe<?> recipe) {
@@ -220,10 +352,11 @@ public final class FoodProfileResolver {
     }
 
     private static FoodProfile empty(ResourceLocation id) {
-        return new FoodProfile(id, 0.0F, 0.0F, 0, List.of());
+        return new FoodProfile(id, 0.0F, 0.0F, 0, List.of(), FoodRole.BALANCED, ProfileSource.FALLBACK, id,
+                CulinaryProfile.EMPTY);
     }
 
-    private static void clearCaches() {
+    static void clearCaches() {
         CACHES.clear();
     }
 
@@ -247,15 +380,25 @@ public final class FoodProfileResolver {
             Float healthBonus,
             Float recoveryPerMinute,
             Integer durationTicks,
-            List<ProfileEffect> effects
+            List<ProfileEffect> effects,
+            boolean effectsSpecified,
+            FoodRole role
     ) {
-        FoodProfile apply(FoodProfile original) {
+        FoodProfile apply(FoodProfile original, ProfileSource source, ResourceLocation sourceId) {
+            float health = healthBonus == null ? original.healthBonus() : healthBonus;
+            float recovery = recoveryPerMinute == null ? original.regenerationPerMinute() : recoveryPerMinute;
+            int duration = durationTicks == null ? original.durationTicks() : durationTicks;
+            List<ProfileEffect> resolvedEffects = effectsSpecified ? effects : original.effects();
             return new FoodProfile(
                     original.itemId(),
-                    healthBonus == null ? original.healthBonus() : healthBonus,
-                    recoveryPerMinute == null ? original.regenerationPerMinute() : recoveryPerMinute,
-                    durationTicks == null ? original.durationTicks() : durationTicks,
-                    effects.isEmpty() ? original.effects() : effects
+                    health,
+                    recovery,
+                    duration,
+                    resolvedEffects,
+                    role == null ? FoodRole.classify(health, recovery, duration, resolvedEffects) : role,
+                    source,
+                    sourceId,
+                    original.culinary()
             );
         }
 
@@ -265,6 +408,7 @@ public final class FoodProfileResolver {
                     ? GsonHelper.getAsFloat(json, "regeneration_per_minute") : null;
             Integer duration = json.has("duration_ticks") ? GsonHelper.getAsInt(json, "duration_ticks") : null;
             List<ProfileEffect> effects = new ArrayList<>();
+            boolean effectsSpecified = json.has("effects");
             JsonArray effectArray = GsonHelper.getAsJsonArray(json, "effects", new JsonArray());
             for (JsonElement element : effectArray) {
                 JsonObject effect = GsonHelper.convertToJsonObject(element, "food effect");
@@ -275,7 +419,8 @@ public final class FoodProfileResolver {
                         GsonHelper.getAsFloat(effect, "chance", 1.0F)
                 ));
             }
-            return new ProfileOverride(health, recovery, duration, effects);
+            FoodRole role = json.has("role") ? FoodRole.parse(GsonHelper.getAsString(json, "role")) : null;
+            return new ProfileOverride(health, recovery, duration, effects, effectsSpecified, role);
         }
     }
 

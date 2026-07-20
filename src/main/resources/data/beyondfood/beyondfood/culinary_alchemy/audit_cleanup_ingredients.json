@@ -1,0 +1,56 @@
+{
+  "families": {
+    "crimson_fungus": {
+      "selectors": ["minecraft:crimson_fungus"],
+      "traits": { "warming": 2, "umbral": 1 }
+    },
+    "warped_fungus": {
+      "selectors": ["minecraft:warped_fungus"],
+      "traits": { "cooling": 2, "umbral": 1 }
+    },
+    "blue_bioshroom": {
+      "selectors": [
+        "regions_unexplored:blue_bioshroom",
+        "regions_unexplored:tall_blue_bioshroom"
+      ],
+      "traits": { "umbral": 2, "cooling": 1 }
+    },
+    "green_bioshroom": {
+      "selectors": [
+        "regions_unexplored:green_bioshroom",
+        "regions_unexplored:tall_green_bioshroom"
+      ],
+      "traits": { "earthy": 2, "soothing": 1 }
+    },
+    "pink_bioshroom": {
+      "selectors": [
+        "regions_unexplored:pink_bioshroom",
+        "regions_unexplored:tall_pink_bioshroom"
+      ],
+      "traits": { "umbral": 2, "fresh": 1 }
+    },
+    "yellow_bioshroom": {
+      "selectors": [
+        "regions_unexplored:yellow_bioshroom",
+        "regions_unexplored:tall_yellow_bioshroom"
+      ],
+      "traits": { "earthy": 2, "aromatic": 1 }
+    },
+    "mycotoxic_mushroom": {
+      "selectors": ["regions_unexplored:mycotoxic_mushrooms"],
+      "traits": { "umbral": 3 }
+    },
+    "nether_wart": {
+      "selectors": ["minecraft:nether_wart"],
+      "traits": { "umbral": 2, "aromatic": 1 }
+    },
+    "sunflower_seeds": {
+      "selectors": [
+        "pamhc2foodcore:sunflowerseedsitem",
+        "spawn:sunflower_seeds",
+        "#c:seeds/sunflower"
+      ],
+      "traits": { "rich": 2, "sustaining": 1 }
+    }
+  }
+}
