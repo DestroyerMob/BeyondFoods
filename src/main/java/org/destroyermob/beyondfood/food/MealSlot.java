@@ -30,12 +30,17 @@ public record MealSlot(
     }
 
     public static MealSlot fromProfile(FoodProfile profile) {
+        return fromProfile(profile, 1.0F);
+    }
+
+    public static MealSlot fromProfile(FoodProfile profile, float coreStatMultiplier) {
+        float multiplier = Math.max(0.0F, coreStatMultiplier);
         return new MealSlot(
                 profile.itemId(),
-                profile.healthBonus(),
-                profile.regenerationPerMinute(),
-                profile.durationTicks(),
-                profile.durationTicks(),
+                profile.healthBonus() * multiplier,
+                profile.regenerationPerMinute() * multiplier,
+                Math.round(profile.durationTicks() * multiplier),
+                Math.round(profile.durationTicks() * multiplier),
                 profile.role(),
                 profile.culinary().reactions(),
                 profile.culinary().boons()

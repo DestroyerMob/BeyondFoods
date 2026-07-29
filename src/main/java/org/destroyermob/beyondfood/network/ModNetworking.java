@@ -12,7 +12,7 @@ import org.destroyermob.beyondfood.food.PlayerMealState;
 import org.destroyermob.beyondfood.food.FoodSystem;
 
 public final class ModNetworking {
-    private static final String NETWORK_VERSION = "3";
+    private static final String NETWORK_VERSION = "4";
 
     private ModNetworking() {
     }
@@ -60,7 +60,16 @@ public final class ModNetworking {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player && !payload.stack().isEmpty()) {
                 PacketDistributor.sendToPlayer(player, new ProfileResponsePayload(
-                        ProfileView.from(FoodSystem.inspect(player, payload.stack()), payload.stack())));
+                        ProfileView.from(
+                                FoodSystem.inspect(player, payload.stack()),
+                                payload.stack(),
+                                FoodSystem.varietyBonusAvailable(
+                                        player,
+                                        net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(
+                                                payload.stack().getItem()
+                                        )
+                                )
+                        )));
             }
         });
     }

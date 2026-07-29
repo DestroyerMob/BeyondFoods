@@ -18,6 +18,7 @@ public record ProfileView(
         float healthBonus,
         float regenerationPerMinute,
         int durationTicks,
+        boolean varietyBonusAvailable,
         FoodRole role,
         ProfileSource source,
         ResourceLocation sourceId,
@@ -35,13 +36,14 @@ public record ProfileView(
         boonEffects = List.copyOf(boonEffects);
     }
 
-    public static ProfileView from(FoodProfile profile, ItemStack stack) {
+    public static ProfileView from(FoodProfile profile, ItemStack stack, boolean varietyBonusAvailable) {
         return new ProfileView(
                 profile.itemId(),
                 ItemStack.hashItemAndComponents(stack),
                 profile.healthBonus(),
                 profile.regenerationPerMinute(),
                 profile.durationTicks(),
+                varietyBonusAvailable,
                 profile.role(),
                 profile.source(),
                 profile.sourceId(),
@@ -59,6 +61,7 @@ public record ProfileView(
         buffer.writeFloat(healthBonus);
         buffer.writeFloat(regenerationPerMinute);
         buffer.writeVarInt(durationTicks);
+        buffer.writeBoolean(varietyBonusAvailable);
         buffer.writeEnum(role);
         buffer.writeEnum(source);
         buffer.writeBoolean(sourceId != null);
@@ -85,6 +88,7 @@ public record ProfileView(
         float health = buffer.readFloat();
         float recovery = buffer.readFloat();
         int duration = buffer.readVarInt();
+        boolean varietyBonusAvailable = buffer.readBoolean();
         FoodRole role = buffer.readEnum(FoodRole.class);
         ProfileSource source = buffer.readEnum(ProfileSource.class);
         ResourceLocation sourceId = buffer.readBoolean() ? buffer.readResourceLocation() : null;
@@ -103,8 +107,8 @@ public record ProfileView(
             int level = buffer.readVarInt();
             if (index < 32) traits.put(trait, level);
         }
-        return new ProfileView(itemId, stackHash, health, recovery, duration, role, source, sourceId, effects,
-                traits, readIds(buffer), readIds(buffer), readIds(buffer));
+        return new ProfileView(itemId, stackHash, health, recovery, duration, varietyBonusAvailable,
+                role, source, sourceId, effects, traits, readIds(buffer), readIds(buffer), readIds(buffer));
     }
 
     private static void writeIds(RegistryFriendlyByteBuf buffer, List<ResourceLocation> ids) {

@@ -78,6 +78,55 @@ public final class FoodGameTests {
     }
 
     @GameTest(template = "food_profiles", timeoutTicks = 20)
+    public static void variedMealsReceiveABoundedPersistentBonus(GameTestHelper helper) {
+        ResourceLocation appleId = ResourceLocation.withDefaultNamespace("apple");
+        FoodProfile apple = new FoodProfile(appleId, 10.0F, 8.0F, 12000, List.of());
+        PlayerMealState state = PlayerMealState.empty();
+
+        PlayerMealState.Addition first = state.addMeal(apple);
+        MealSlot boostedApple = state.meals().getFirst();
+        helper.assertTrue(first.added() && first.varietyBonus(),
+                "A food absent from recent meal history did not receive the variety bonus");
+        helper.assertTrue(Math.abs(boostedApple.healthBonus() - 11.0F) < 0.001F
+                        && Math.abs(boostedApple.regenerationPerMinute() - 8.8F) < 0.001F
+                        && boostedApple.totalTicks() == 13200,
+                "The variety bonus did not increase all three core meal stats by ten percent");
+
+        state.clear();
+        PlayerMealState.Addition repeated = state.addMeal(apple);
+        MealSlot normalApple = state.meals().getFirst();
+        helper.assertTrue(repeated.added() && !repeated.varietyBonus()
+                        && Math.abs(normalApple.healthBonus() - 10.0F) < 0.001F
+                        && normalApple.totalTicks() == 12000,
+                "A recently eaten food incorrectly received the variety bonus");
+
+        for (ResourceLocation id : List.of(
+                ResourceLocation.withDefaultNamespace("bread"),
+                ResourceLocation.withDefaultNamespace("carrot"),
+                ResourceLocation.withDefaultNamespace("potato"),
+                ResourceLocation.withDefaultNamespace("cooked_beef"),
+                ResourceLocation.withDefaultNamespace("melon_slice"),
+                ResourceLocation.withDefaultNamespace("beetroot"),
+                ResourceLocation.withDefaultNamespace("pumpkin_pie"),
+                ResourceLocation.withDefaultNamespace("baked_potato"),
+                ResourceLocation.withDefaultNamespace("cooked_chicken")
+        )) {
+            state.clear();
+            helper.assertTrue(state.add(new FoodProfile(id, 2.0F, 1.0F, 6000, List.of())),
+                    "A rotation meal could not be added");
+        }
+
+        PlayerMealState restored = PlayerMealState.load(state.save());
+        helper.assertTrue(restored.recentFoods().equals(state.recentFoods())
+                        && restored.willReceiveVarietyBonus(appleId),
+                "Recent meal history did not round-trip or expire after nine other meals");
+        restored.clear();
+        helper.assertTrue(restored.addMeal(apple).varietyBonus(),
+                "A food did not regain its variety bonus after leaving recent meal history");
+        helper.succeed();
+    }
+
+    @GameTest(template = "food_profiles", timeoutTicks = 20)
     public static void roleAndProvenancePersistInMealState(GameTestHelper helper) {
         ResourceLocation reactionId = BeyondFood.id("moonlit_focus");
         MealBoon boon = new MealBoon(reactionId,

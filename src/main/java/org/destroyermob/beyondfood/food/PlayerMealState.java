@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.function.ToDoubleFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,17 +14,28 @@ import org.destroyermob.beyondfood.network.MealView;
 
 public final class PlayerMealState {
     public static final int MAX_MEALS = 3;
+    public static final int RECENT_MEAL_LIMIT = 9;
+    public static final float VARIETY_BONUS_MULTIPLIER = 1.10F;
     public static final String ROOT_KEY = "beyondfood:meals";
     private final List<MealSlot> meals;
+    private final List<ResourceLocation> recentFoods;
     private float recoveryAccumulator;
 
-    private PlayerMealState(List<MealSlot> meals, float recoveryAccumulator) {
+    private PlayerMealState(
+            List<MealSlot> meals,
+            List<ResourceLocation> recentFoods,
+            float recoveryAccumulator
+    ) {
         this.meals = new ArrayList<>(meals);
+        this.recentFoods = new ArrayList<>(recentFoods);
         this.recoveryAccumulator = Math.max(0.0F, recoveryAccumulator);
     }
 
     public static PlayerMealState load(ServerPlayer player) {
-        CompoundTag root = player.getPersistentData().getCompound(ROOT_KEY);
+        return load(player.getPersistentData().getCompound(ROOT_KEY));
+    }
+
+    static PlayerMealState load(CompoundTag root) {
         List<MealSlot> meals = new ArrayList<>();
         ListTag list = root.getList("slots", Tag.TAG_COMPOUND);
         for (int index = 0; index < list.size() && meals.size() < MAX_MEALS; index++) {
@@ -36,22 +48,38 @@ public final class PlayerMealState {
                 // Invalid state is dropped so a stale datapack or removed item cannot strand a player.
             }
         }
-        return new PlayerMealState(meals, root.getFloat("recovery_accumulator"));
+        List<ResourceLocation> recentFoods = new ArrayList<>();
+        ListTag recentList = root.getList("recent_foods", Tag.TAG_STRING);
+        int firstRecentIndex = Math.max(0, recentList.size() - RECENT_MEAL_LIMIT);
+        for (int index = firstRecentIndex; index < recentList.size(); index++) {
+            ResourceLocation itemId = ResourceLocation.tryParse(recentList.getString(index));
+            if (itemId != null) {
+                recentFoods.add(itemId);
+            }
+        }
+        return new PlayerMealState(meals, recentFoods, root.getFloat("recovery_accumulator"));
     }
 
     public static PlayerMealState empty() {
-        return new PlayerMealState(List.of(), 0.0F);
+        return new PlayerMealState(List.of(), List.of(), 0.0F);
     }
 
     public void save(ServerPlayer player) {
+        player.getPersistentData().put(ROOT_KEY, save());
+    }
+
+    CompoundTag save() {
         CompoundTag root = new CompoundTag();
         ListTag list = new ListTag();
         for (MealSlot meal : meals) {
             list.add(meal.save());
         }
         root.put("slots", list);
+        ListTag recentList = new ListTag();
+        recentFoods.forEach(itemId -> recentList.add(StringTag.valueOf(itemId.toString())));
+        root.put("recent_foods", recentList);
         root.putFloat("recovery_accumulator", recoveryAccumulator);
-        player.getPersistentData().put(ROOT_KEY, root);
+        return root;
     }
 
     public Admission admissionFor(ResourceLocation itemId) {
@@ -61,12 +89,30 @@ public final class PlayerMealState {
         return meals.size() >= MAX_MEALS ? Admission.SLOTS_FULL : Admission.ALLOWED;
     }
 
-    public boolean add(FoodProfile profile) {
+    public Addition addMeal(FoodProfile profile) {
         if (admissionFor(profile.itemId()) != Admission.ALLOWED) {
-            return false;
+            return Addition.REJECTED;
         }
-        meals.add(MealSlot.fromProfile(profile));
-        return true;
+        boolean varietyBonus = willReceiveVarietyBonus(profile.itemId());
+        float multiplier = varietyBonus ? VARIETY_BONUS_MULTIPLIER : 1.0F;
+        meals.add(MealSlot.fromProfile(profile, multiplier));
+        remember(profile.itemId());
+        return new Addition(true, varietyBonus);
+    }
+
+    public boolean add(FoodProfile profile) {
+        return addMeal(profile).added();
+    }
+
+    public boolean willReceiveVarietyBonus(ResourceLocation itemId) {
+        return !recentFoods.contains(itemId);
+    }
+
+    private void remember(ResourceLocation itemId) {
+        recentFoods.add(itemId);
+        while (recentFoods.size() > RECENT_MEAL_LIMIT) {
+            recentFoods.removeFirst();
+        }
     }
 
     public boolean discard(int slotIndex) {
@@ -124,6 +170,10 @@ public final class PlayerMealState {
         return List.copyOf(meals);
     }
 
+    List<ResourceLocation> recentFoods() {
+        return List.copyOf(recentFoods);
+    }
+
     public List<MealView> views() {
         return meals.stream().map(MealSlot::view).toList();
     }
@@ -150,5 +200,9 @@ public final class PlayerMealState {
         ALLOWED,
         ALREADY_ACTIVE,
         SLOTS_FULL
+    }
+
+    public record Addition(boolean added, boolean varietyBonus) {
+        private static final Addition REJECTED = new Addition(false, false);
     }
 }

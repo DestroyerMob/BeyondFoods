@@ -67,7 +67,14 @@ public final class BeyondFoodClient {
     }
 
     public static void updateMeals(List<MealView> meals) {
+        List<ResourceLocation> previousItems = activeMeals.stream().map(MealView::itemId).toList();
+        List<ResourceLocation> updatedItems = meals.stream().map(MealView::itemId).toList();
         activeMeals = List.copyOf(meals);
+        if (!previousItems.equals(updatedItems)) {
+            serverProfiles.clear();
+            pendingProfiles.clear();
+            profileRequestTimes.clear();
+        }
     }
 
     public static void updateProfile(ProfileView profile) {
@@ -437,6 +444,14 @@ public final class BeyondFoodClient {
                 String.format(Locale.ROOT, "%.1f", profile.regenerationPerMinute() / 2.0F),
                 String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60)
         ).withColor(profile.role().color()));
+        boolean alreadyActive = activeMeals.stream().anyMatch(meal -> meal.itemId().equals(itemId));
+        if (!alreadyActive && profile.varietyBonusAvailable()) {
+            event.getToolTip().add(Component.translatable(
+                    "tooltip.beyondfood.variety_bonus",
+                    Math.round((org.destroyermob.beyondfood.food.PlayerMealState.VARIETY_BONUS_MULTIPLIER - 1.0F)
+                            * 100.0F)
+            ).withStyle(ChatFormatting.GREEN));
+        }
         activeMeals.stream().filter(meal -> meal.itemId().equals(itemId)).findFirst().ifPresent(meal ->
                 event.getToolTip().add(Component.translatable(
                         "tooltip.beyondfood.active", formatTimer(meal.remainingTicks()))
@@ -463,7 +478,6 @@ public final class BeyondFoodClient {
             event.getToolTip().add(Component.translatable("tooltip.beyondfood.reactions", reactions)
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
         }
-        boolean alreadyActive = activeMeals.stream().anyMatch(meal -> meal.itemId().equals(itemId));
         if (!alreadyActive && activeMeals.size() >= 3) {
             MealView weakest = activeMeals.stream().min(Comparator.comparingDouble(BeyondFoodClient::mealScore)).orElse(null);
             if (weakest != null) {

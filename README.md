@@ -18,6 +18,7 @@ Beyond Food is a data-driven, Valheim-style food overhaul and culinary alchemy s
 - Applies diminishing returns across stacked meals so one set cannot dominate every combat stat.
 - Prevents a food from being eaten while that same meal is already active.
 - Prevents further food from being eaten while all three meal slots are occupied.
+- Gives foods absent from the last nine eaten meals a 10% variety bonus to health, recovery, and duration.
 - Provides a confirmation-based meal manager for deliberately discarding a slot.
 - Grants temporary bonus maximum health and gradual health recovery.
 - Preserves meal state across logout and dimension changes; meals clear on death.
@@ -66,6 +67,12 @@ The resolver also walks recipes. It composes valid ingredient choices, divides v
 Minecraft does not normally preserve the exact inputs used by third-party recipes on their output stack. For tag ingredients with multiple alternatives, Beyond Food therefore uses the median-valued matching food rather than the strongest one. This avoids inflating cheap interchangeable recipes. Ordinary item effects never propagate automatically from ingredients. Culinary traits do propagate through recipe composition, and matching combinations can create a configured meal-bound boon.
 
 Automatically resolved foods receive a role from their relative health, recovery, and duration values. Across a three-meal set, the strongest contribution receives full value, the second receives 72%, and the third receives 50%. Combined bonus health is capped at 28 health points and combined recovery at 30 health points per minute.
+
+## Variety bonus
+
+Beyond Food remembers the last nine meals each player successfully ate, representing three complete meal-slot rotations. A food not present in that rolling history receives 10% more bonus health, recovery, and duration when it enters a meal slot. The history records meal events rather than permanent discoveries, so rotating among ten or more foods keeps the bonus available while repeatedly relying on a smaller set does not.
+
+Recent-meal history persists through logout, dimension changes, and death. Death and `/beyondfood clear` still remove active meal effects, but they do not reset the rotation. The food tooltip reports when the next serving is eligible for the bonus, and the boosted values appear in the active-meal HUD after eating.
 
 ## Datapack profiles
 

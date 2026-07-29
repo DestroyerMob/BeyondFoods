@@ -73,7 +73,8 @@ public final class FoodSystem {
         }
 
         PlayerMealState state = stateFor(player);
-        if (!state.add(profile)) {
+        PlayerMealState.Addition addition = state.addMeal(profile);
+        if (!addition.added()) {
             return;
         }
         state.save(player);
@@ -84,6 +85,12 @@ public final class FoodSystem {
         }
         suppressHunger(player, state);
         ModNetworking.sync(player, state);
+        if (addition.varietyBonus()) {
+            player.displayClientMessage(Component.translatable(
+                    "message.beyondfood.variety_bonus",
+                    Math.round((PlayerMealState.VARIETY_BONUS_MULTIPLIER - 1.0F) * 100.0F)
+            ).withStyle(net.minecraft.ChatFormatting.GREEN), true);
+        }
     }
 
     public static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -120,7 +127,11 @@ public final class FoodSystem {
             return;
         }
         if (event.isWasDeath()) {
-            player.getPersistentData().remove(PlayerMealState.ROOT_KEY);
+            PlayerMealState previous = PlayerMealState.load(
+                    event.getOriginal().getPersistentData().getCompound(PlayerMealState.ROOT_KEY)
+            );
+            previous.clear();
+            previous.save(player);
             STATES.remove(player.getUUID());
             PlayerMealState state = stateFor(player);
             suppressHunger(player, state);
@@ -174,6 +185,10 @@ public final class FoodSystem {
                 player.serverLevel().registryAccess(),
                 player
         );
+    }
+
+    public static boolean varietyBonusAvailable(ServerPlayer player, ResourceLocation itemId) {
+        return stateFor(player).willReceiveVarietyBonus(itemId);
     }
 
     public static PlayerMealState stateFor(ServerPlayer player) {
